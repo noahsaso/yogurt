@@ -598,8 +598,8 @@ function SummaryServer() {
               : state.starts ? t('Not running. Yogurt starts it when a summary is written.') : t("Not reachable. Yogurt's own model writes summaries until it is.")}
         </p>
         {(saved || commands.start || commands.stop) && <>
-          {command('start', t('Start command'), '~/models/llmctl start qwen3-8')}
-          {command('stop', t('Stop command'), '~/models/llmctl stop qwen3-8')}
+          {command('start', t('Start command'), 'llama-server -m ~/model.gguf --port 8082')}
+          {command('stop', t('Stop command'), 'pkill -f llama-server')}
           <p id="settings-summary-server-commands-description" className="settings-description">{t('Optional. Yogurt runs the start command when a summary needs the server and it is not running, and the stop command once the summaries are written.')}</p>
         </>}
       </div>
