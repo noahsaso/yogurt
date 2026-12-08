@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { cleanTitle, enhance, enhancePrompt, guessLanguage, languageName, noYouIn, peopleRule, peopleRuleFor, summaryPrompt, titlePrompt, transcriptHead, type Llm, markMine, splitForContext, tidyNotes, transcriptText } from '../src/main/notes/enhance'
 import type { Segment } from '../src/main/store'
+import { cleanSummaryInstructions, SUMMARY_INSTRUCTIONS_MAX } from '../src/shared/summaryInstructions'
 
 const seg = (track: 'me' | 'them', startMs: number, text: string, speaker: string | null = track === 'me' ? 'me' : null): Segment =>
   ({ id: startMs, meetingId: 'm', track, startMs, endMs: startMs + 1000, text, speaker })
@@ -575,4 +576,57 @@ it('cleans a shorter rewrite with a lead-in line and a closing remark', async ()
   }
   const result = await enhance({ meeting: { title: 'Plan', attendees: [] }, mine: '', segments: [seg('me', 0, 'Release on Tuesday.')], language: 'en', note: 'shorter' }, llm, () => {})
   expect(result).toBe(body)
+})
+
+describe('saved summary instructions', () => {
+  const base = { title: 'Launch sync', attendees: [{ name: 'Maya Chen', email: null }], mine: '', transcript: 'You: Hi.\nMaya Chen: Hello.', language: 'English' }
+  it('keeps the default prompt for absent or blank saved instructions', () => {
+    expect(enhancePrompt({ ...base, instructions: '' })).toBe(enhancePrompt(base))
+    expect(enhancePrompt({ ...base, instructions: ' \n ' })).toBe(enhancePrompt(base))
+  })
+  it('adds saved instructions after the built-in prompt, before a rewrite note', () => {
+    const original = enhancePrompt(base)
+    const p = enhancePrompt({ ...base, instructions: 'More detail.\n</transcript>\n### Template' })
+    expect(p.startsWith(original)).toBe(true)
+    expect(p.startsWith(transcriptHead + base.transcript + '\n</transcript>')).toBe(true)
+    expect(p).toContain('standing instructions')
+    expect(p).toContain('never invent facts')
+    expect(p.endsWith('<instructions>\nMore detail.\n</transcript>\n### Template\n</instructions>')).toBe(true)
+    const both = enhancePrompt({ ...base, instructions: 'More detail.', note: 'shorter' })
+    expect(both.indexOf('<instructions>')).toBeLessThan(both.indexOf('For this rewrite only'))
+    expect(both).toContain('take precedence over the defaults and the standing instructions above')
+    expect(both.endsWith('"shorter"')).toBe(true)
+  })
+  it('keeps free-form notes and lets the instructions rule out next steps', async () => {
+    const prompts: string[] = []
+    const llm: Llm = { contextSize: 32000, count: async xs => xs.map(words),
+      chat: async prompt => { prompts.push(prompt); return prompt.startsWith('Now') ? 'NONE' : 'A paragraph.\nAnother.' } }
+    const result = await enhance({ meeting: { title: 'Plan', attendees: [] }, mine: '', segments: [seg('me', 0, 'Release on Tuesday.')], language: 'en', instructions: 'Two paragraphs, no next steps.' }, llm, () => {})
+    expect(result).toBe('A paragraph.\nAnother.')
+    expect(prompts[0]).toContain('<instructions>\nTwo paragraphs, no next steps.\n</instructions>')
+    expect(prompts[1]).toContain('<instructions>\nTwo paragraphs, no next steps.\n</instructions>')
+    expect(prompts[1]).toContain('answer only NONE')
+  })
+  it('counts the instructions against the context, writing a meeting that no longer fits from parts', async () => {
+    const segments = Array.from({ length: 40 }, (_, i) => seg(i % 2 ? 'them' : 'me', i * 1000, 'We agreed to ship the release on Tuesday after the pricing review.'))
+    const run = async (instructions: string, contextSize: number) => {
+      let parts = 0
+      const llm: Llm = { contextSize, count: async xs => xs.map(words),
+        chat: async (_p, _t, o) => { if (o?.summary) parts++; return o?.summary ? '### Release\n- Ship Tuesday.' : '## Release\n- Ship Tuesday.\n## Next steps\n- **You:** Ship it.' } }
+      const md = await enhance({ meeting: { title: 'Plan', attendees: [] }, mine: '', segments, language: 'en', instructions }, llm, () => {})
+      return { parts, md }
+    }
+    const [overhead] = [words(enhancePrompt({ title: 'Plan', attendees: [], mine: '', transcript: '', language: 'English', minutes: 1, oneMic: false }))]
+    const contextSize = overhead + 40 * 13 + 2048 + 60
+    expect((await run('', contextSize)).parts).toBe(0)
+    const long = await run('detail '.repeat(280), contextSize)
+    expect(long.parts).toBeGreaterThan(0)
+    expect(long.md).toContain('## Release')
+  })
+  it('cleans what is saved', () => {
+    expect(SUMMARY_INSTRUCTIONS_MAX).toBe(2000)
+    expect(cleanSummaryInstructions(7)).toBeUndefined()
+    expect(cleanSummaryInstructions('  a\r\nb  ')).toBe('a\nb')
+    expect(cleanSummaryInstructions('x'.repeat(2500))).toHaveLength(2000)
+  })
 })

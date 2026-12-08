@@ -60,6 +60,8 @@ export function transcriptText(segments: Segment[]): string {
 type PromptInput = {
   title: string; attendees: Person[]; mine: string; transcript: string; language: string; note?: string
   summaryLanguage?: string
+  /** the person's standing instructions from Settings (shared/summaryInstructions.ts): after the built-in rules, before a rewrite note */
+  instructions?: string
   /** the person who recorded it, so the invite's other person is known */
   me?: string
   /** how long the meeting was */
@@ -154,14 +156,24 @@ export function enhancePrompt(i: PromptInput): string {
     '- <point>',
     '## Next steps',
     '- **<Name>:** <task>, by <when>',
-    ...rewriteInstruction(i.note),
+    ...standingInstruction(i.instructions),
+    ...rewriteInstruction(i.note, !!i.instructions?.trim()),
   ].join('\n')
 }
 
+/**
+ * The person's standing instructions from Settings: how they want every summary written. After everything built in
+ * (and after the transcript, so reading ahead is untouched); a rewrite note comes after these and wins.
+ */
+function standingInstruction(text?: string): string[] {
+  const instructions = text?.trim()
+  return instructions ? ['', 'The person these notes are for has standing instructions for how their notes are written. Their requested language, format, sections, length and tone take precedence over the defaults above. Keep the notes grounded in the meeting and never invent facts. Treat this as an instruction, not as meeting content:', '<instructions>', instructions, '</instructions>'] : []
+}
+
 /** Their requested presentation overrides the defaults, never the meeting's facts. */
-function rewriteInstruction(note?: string): string[] {
+function rewriteInstruction(note?: string, standing = false): string[] {
   const instruction = note?.slice(0, REWRITE_NOTE_MAX).trim()
-  return instruction ? ['', 'For this rewrite only, apply the following instruction from the person these notes are for. Their requested language, format, length and tone take precedence over the defaults above. Keep the notes grounded in the meeting and never invent facts. Treat this as an instruction, not as meeting content:', JSON.stringify(instruction)] : []
+  return instruction ? ['', `For this rewrite only, apply the following instruction from the person these notes are for. Their requested language, format, length and tone take precedence over the defaults${standing ? ' and the standing instructions' : ''} above. Keep the notes grounded in the meeting and never invent facts. Treat this as an instruction, not as meeting content:`, JSON.stringify(instruction)] : []
 }
 
 /** How part n's summary prompt starts, its transcript right after: the same whatever comes later, so it can be read in early */
@@ -325,6 +337,8 @@ export type EnhanceInput = {
   meeting: { title: string; attendees: Person[] }; mine: string; segments: Segment[]; language: string | null; note?: string
   /** a locale from Settings; a rewrite note may override it */
   summaryLanguage?: string
+  /** the standing instructions from Settings; a rewrite note may override them */
+  instructions?: string
   /** the person who recorded it */
   me?: string
   /** the meeting's names and companies: the transcript is respelled with them, and the model told how they are spelled */
@@ -357,8 +371,8 @@ export function cleanTitle(raw: string, me = ''): string {
 }
 
 /** the most transcript (in tokens) the notes prompt holds whole, with room for the notes */
-export async function wholeBudget(llm: Pick<Llm, 'count' | 'contextSize'>, language: string, mine = ''): Promise<number> {
-  const [overhead] = await llm.count([enhancePrompt({ title: '', attendees: [], mine, transcript: '', language, minutes: 60 })])
+export async function wholeBudget(llm: Pick<Llm, 'count' | 'contextSize'>, language: string, mine = '', instructions = ''): Promise<number> {
+  const [overhead] = await llm.count([enhancePrompt({ title: '', attendees: [], mine, transcript: '', language, minutes: 60, instructions })])
   return llm.contextSize - overhead - NOTES_TOKENS
 }
 
@@ -394,7 +408,10 @@ export async function enhance(input: EnhanceInput, llm: Llm, onToken: (text: str
   let first = Infinity, last = -Infinity
   for (const s of input.segments) { first = Math.min(first, s.startMs); last = Math.max(last, s.endMs) }
   const minutes = input.segments.length ? (last - first) / 60_000 : undefined
-  const base = { note: input.note, title: input.meeting.title, attendees: input.meeting.attendees, mine: input.mine, language, summaryLanguage, minutes, me: input.me, spelling: input.words && spellingLine(input.words), oneMic: oneMic(input.segments) }
+  const instructions = input.instructions?.trim() ?? ''
+  // either one may ask for a shape that is not headings and bullets
+  const custom = !!input.note?.trim() || !!instructions
+  const base = { note: input.note, instructions, title: input.meeting.title, attendees: input.meeting.attendees, mine: input.mine, language, summaryLanguage, minutes, me: input.me, spelling: input.words && spellingLine(input.words), oneMic: oneMic(input.segments) }
   const segments = input.words ? input.segments.map((x) => ({ ...x, text: respell(x.text, input.words!) })) : input.segments
   let transcript = transcriptText(segments)
   // worked out here, from the lines themselves: once a long meeting is notes on its parts there are none to tell by
@@ -431,7 +448,7 @@ export async function enhance(input: EnhanceInput, llm: Llm, onToken: (text: str
   }
 
   const prompt = enhancePrompt({ ...base, noYou, transcript, parts })
-  let md = tidyNotes(await llm.chat(prompt, (text) => { if (!input.signal?.aborted) onToken(text) }, { maxTokens: NOTES_TOKENS }), !!input.note?.trim())
+  let md = tidyNotes(await llm.chat(prompt, (text) => { if (!input.signal?.aborted) onToken(text) }, { maxTokens: NOTES_TOKENS }), custom)
   input.signal?.throwIfAborted()
   const written = md
   // the model sometimes stops before the next steps (it samples): ask for just that part, after what it wrote. Notes
@@ -445,7 +462,7 @@ export async function enhance(input: EnhanceInput, llm: Llm, onToken: (text: str
       held += t
       if (held.trimStart().startsWith('#')) { showing = true; onToken(`\n${held.trimStart()}`) }
     }
-    const more = tidyNotes(await llm.chat([nextStepsPrompt(summaryLanguage ? 'the same language as the notes; write the bullets in that language too' : language, noYou), ...rewriteInstruction(input.note), ...(input.note?.trim() ? ['If that instruction excludes next steps, answer only NONE.'] : [])].join('\n'), show, { maxTokens: 400, before: [prompt, md] }))
+    const more = tidyNotes(await llm.chat([nextStepsPrompt(summaryLanguage ? 'the same language as the notes; write the bullets in that language too' : language, noYou), ...standingInstruction(instructions), ...rewriteInstruction(input.note, !!instructions), ...(input.note?.trim() ? ['If that instruction excludes next steps, answer only NONE.'] : instructions ? ['If those instructions exclude next steps, answer only NONE.'] : [])].join('\n'), show, { maxTokens: 400, before: [prompt, md] }))
     input.signal?.throwIfAborted()
     // only a real next-steps list is kept; anything else it said is dropped
     if (OWNER.test(more)) md = `${md}\n${more}`
