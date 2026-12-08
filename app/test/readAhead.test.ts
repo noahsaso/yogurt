@@ -110,7 +110,7 @@ describe('hookReadAhead', () => {
   const stores: Store[] = []
   afterEach(() => { stores.splice(0).forEach((s) => s.close()); dirs.splice(0).forEach((d) => rmSync(d, { recursive: true, force: true })) })
 
-  function setup(o: { summaryManual?: boolean; live?: boolean; smallMac?: boolean; backlog?: () => number; contextSize?: number; gate?: Promise<void>; language?: string | null; attendees?: Array<{ name: string; email: string | null }> } = {}) {
+  function setup(o: { summaryManual?: boolean; live?: boolean; smallMac?: boolean; backlog?: () => number; contextSize?: number; instructions?: string; gate?: Promise<void>; language?: string | null; attendees?: Array<{ name: string; email: string | null }> } = {}) {
     const d = mkdtempSync(join(tmpdir(), 'yogurt-ahead-'))
     dirs.push(d)
     const store = openStore(join(d, 'yogurt.db'))
@@ -134,7 +134,7 @@ describe('hookReadAhead', () => {
     const stops: Array<(m: Meeting) => void> = []
     const ahead = hookReadAhead({
       store, queue: createQueue({ recording: () => true, smallMac: o.smallMac ?? false, backlogMs: o.backlog }), model: { llm: async () => llm },
-      live: o.live ?? true, backlogMs: o.backlog ?? (() => 0), language: () => 'english', transcribed: async () => {},
+      live: o.live ?? true, backlogMs: o.backlog ?? (() => 0), language: () => 'english', transcribed: async () => {}, summaryInstructions: () => o.instructions ?? '',
       now: () => now, every: (fn) => { ticks.push(fn); return () => {} }, onStart: (fn) => starts.push(fn), onStop: (fn) => stops.push(fn),
     })
     starts.forEach((f) => f(m))
@@ -151,6 +151,18 @@ describe('hookReadAhead', () => {
     const stop = async () => { store.updateMeeting(m.id, { state: 'stopped', endedAt: now }); stops.forEach((f) => f({ ...m, endedAt: now })); await new Promise((r) => setTimeout(r, 5)) }
     return { m, store, read, chats, order, at, stop, ahead, starts }
   }
+
+  it('counts the saved summary instructions: a meeting they leave no room for is read ahead in parts', async () => {
+    const overhead = enhancePrompt({ title: '', attendees: [], mine: '', transcript: '', language: 'English', minutes: 60 }).split(/\s+/).length
+    // room for the 12 minutes of lines (about 220 words), not for 280 more words of instructions
+    const contextSize = overhead + 2048 + 1500 + 300
+    const plain = setup({ contextSize })
+    await plain.at(12, talk(12))
+    expect(plain.read.at(-1)!.startsWith(summaryHead(1))).toBe(false)
+    const s = setup({ contextSize, instructions: 'detail '.repeat(280) })
+    await s.at(12, talk(12))
+    expect(s.read.at(-1)!.startsWith(summaryHead(1))).toBe(true)
+  })
 
   it('does no summary read-ahead or final prefill in manual mode', async () => {
     const s = setup({ summaryManual: true })

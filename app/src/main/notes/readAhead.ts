@@ -131,6 +131,8 @@ export function hookReadAhead(p: {
   backlogMs: () => number
   /** the language heard most so far */
   language: (id: string) => string | null
+  /** the standing instructions from Settings: they take room in the notes prompt, so less transcript fits whole */
+  summaryInstructions?: () => string
   /** the transcript is all saved, after the meeting stops */
   transcribed: (id: string) => Promise<void>
   onStart: (fn: (m: RecordingStart) => void) => unknown
@@ -159,7 +161,7 @@ export function hookReadAhead(p: {
       return lines.map((l) => s.counts.get(l)!)
     }
     const total = (await count(stable)).reduce((a, b) => a + b + 1, 0)
-    if (!s.parts.length && total <= (await wholeBudget(llm, language)) - MARGIN_TOKENS) {
+    if (!s.parts.length && total <= (await wholeBudget(llm, language, '', p.summaryInstructions?.())) - MARGIN_TOKENS) {
       await llm.readAhead(readAheadText(stable), signal)
     } else {
       const max = await partBudget(llm, language)

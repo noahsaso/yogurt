@@ -3,6 +3,7 @@ import { dirname, join } from 'node:path'
 import { betaOn } from '../shared/beta'
 import { isLocale } from '../shared/i18n'
 import { spokenOf, type Spoken } from '../shared/spoken'
+import { cleanSummaryInstructions } from '../shared/summaryInstructions'
 import { isRecordingIndicator, type RecordingIndicator, type TranscriptionTiming, type SummaryTiming } from '../shared/types'
 import type { MeetingReminders } from '../shared/preCall'
 
@@ -88,6 +89,8 @@ export type Settings = { theme?: 'light' | 'dark'; language?: string; /** what t
   spoken?: Spoken
   /** the default for newly written summaries; the meeting's language when left out */
   summaryLanguage?: string
+  /** how the person wants every summary written (shared/summaryInstructions.ts); the built-in way when left out */
+  summaryInstructions?: string
   /** a copy of each meeting goes to autoExportFolder as Markdown (autoExport.ts); off unless turned on */
   autoExport?: boolean
   autoExportFolder?: string
@@ -113,6 +116,8 @@ export const transcriptionTimingSetting = (s: Settings): TranscriptionTiming =>
 export const summaryTimingSetting = (s: Settings): SummaryTiming => s.summaryTiming === 'manual' ? 'manual' : 'after-call'
 
 export const summaryLanguageSetting = (s: Settings): string => isLocale(s.summaryLanguage) ? s.summaryLanguage : ''
+/** '' when none are saved */
+export const summaryInstructionsSetting = (s: Settings): string => cleanSummaryInstructions(s.summaryInstructions) ?? ''
 
 /** "Stop recording when the call ends": on by default */
 export const stopsWhenCallEnds = (s: Settings): boolean => s.stopWhenCallEnds !== false

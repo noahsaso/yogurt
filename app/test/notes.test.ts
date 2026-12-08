@@ -21,7 +21,7 @@ const stopsOf = (s: { store: Store; m: Meeting; stopWith: (m: Meeting) => void }
 /** waits for what an assertion needs, up to 5 s: a fixed sleep was too short on a slow Windows runner */
 const until = (check: () => void) => vi.waitFor(check, { timeout: 5000, interval: 10 })
 
-function setup(o: { source?: string; summaryLanguage?: () => string; me?: string; named?: () => Promise<void>; namesWaitMs?: number; voiced?: (id: string) => Promise<void>; reply?: string | ((prompt: string) => string); during?: () => void; load?: Promise<void>; title?: string; recording?: () => boolean; smallMac?: boolean; showLoading?: boolean } = {}) {
+function setup(o: { source?: string; summaryLanguage?: () => string; summaryInstructions?: () => string; me?: string; named?: () => Promise<void>; namesWaitMs?: number; voiced?: (id: string) => Promise<void>; reply?: string | ((prompt: string) => string); during?: () => void; load?: Promise<void>; title?: string; recording?: () => boolean; smallMac?: boolean; showLoading?: boolean } = {}) {
   const d = mkdtempSync(join(tmpdir(), 'yogurt-notes-'))
   dirs.push(d)
   const store = openStore(join(d, 'yogurt.db'))
@@ -43,7 +43,7 @@ function setup(o: { source?: string; summaryLanguage?: () => string; me?: string
   const queue = createQueue({ recording: o.recording ?? (() => false), smallMac: o.smallMac ?? false })
   const notes = hookNotes({
     store, queue, model: { llm: async (signal) => { if (signal) signals.push(signal); await o.load; return llm }, needsLoad: () => true }, showLoading: o.showLoading,
-    transcribed: () => transcript, named: o.named, namesWaitMs: o.namesWaitMs, voiced: o.voiced, language: () => 'spanish', summaryLanguage: o.summaryLanguage,
+    transcribed: () => transcript, named: o.named, namesWaitMs: o.namesWaitMs, voiced: o.voiced, language: () => 'spanish', summaryLanguage: o.summaryLanguage, summaryInstructions: o.summaryInstructions,
     onStop: (fn) => stops.push(fn), send: (v) => sent.push(v), changed: (id) => changed.push(id), peopleRewriteMs: 30, me: () => o.me ?? '',
   })
   return { store, m, notes, sent, prompts, changed, queue, llm, signals, stop: () => stops.forEach((f) => f(m)), stopWith: (now: Meeting) => stops.forEach((f) => f(now)), transcribed }
@@ -798,4 +798,17 @@ describe('notes replaced from another app (MCP)', () => {
     expect(s.notes.replace(s.m.id, 'enhanced', 'x'.repeat(NOTES_MAX + 1))).toBe('too-long')
     expect(s.notes.replace('nope', 'mine', 'x')).toBe('failed')
   })
+})
+
+it('reads the saved summary instructions for each new write', async () => {
+  let instructions = 'More detail.'
+  const s = setup({ summaryInstructions: () => instructions })
+  s.stop(); s.transcribed(); await s.notes.written(s.m.id)
+  expect(s.prompts[0]).toContain('<instructions>\nMore detail.\n</instructions>')
+  instructions = 'One paragraph.'
+  await s.notes.writeAgain(s.m.id)
+  expect(s.prompts.at(-1)).toContain('<instructions>\nOne paragraph.\n</instructions>')
+  instructions = ''
+  await s.notes.writeAgain(s.m.id)
+  expect(s.prompts.at(-1)).not.toContain('<instructions>')
 })
