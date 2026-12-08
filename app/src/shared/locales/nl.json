@@ -1047,5 +1047,11 @@
   "Right {key}": "Rechter {key}",
   "Summary instructions": "Instructies voor samenvattingen",
   "How you want summaries written. Used for new summaries and when you write them again.": "Hoe je samenvattingen geschreven wilt hebben. Gebruikt voor nieuwe samenvattingen en wanneer je ze opnieuw schrijft.",
-  "Like: more detail, a section for each topic, next steps with context": "Bijvoorbeeld: meer detail, een sectie per onderwerp, volgende stappen met context"
+  "Like: more detail, a section for each topic, next steps with context": "Bijvoorbeeld: meer detail, een sectie per onderwerp, volgende stappen met context",
+  "Summary model server": "Modelserver voor samenvattingen",
+  "Optional. The address of a model server on this computer, like http://127.0.0.1:8082. Summaries are written by it when it is running, and by Yogurt's own model when it is not.": "Optioneel. Het adres van een modelserver op deze computer, bijvoorbeeld http://127.0.0.1:8082. Die schrijft de samenvattingen wanneer hij draait; anders doet het eigen model van Yogurt dat.",
+  "Connected to {model}": "Verbonden met {model}",
+  "Not reachable. Yogurt's own model writes summaries until it is.": "Niet bereikbaar. Tot die tijd schrijft het eigen model van Yogurt de samenvattingen.",
+  "Use an address on this computer, like http://127.0.0.1:8082.": "Gebruik een adres op deze computer, bijvoorbeeld http://127.0.0.1:8082.",
+  "Written by {model}": "Geschreven door {model}"
 }

@@ -990,5 +990,11 @@
   "Right {key}": "{key} phải",
   "Summary instructions": "Hướng dẫn tóm tắt",
   "How you want summaries written. Used for new summaries and when you write them again.": "Cách bạn muốn bản tóm tắt được viết. Dùng cho bản tóm tắt mới và khi bạn viết lại.",
-  "Like: more detail, a section for each topic, next steps with context": "Ví dụ: chi tiết hơn, mỗi chủ đề một mục, các bước tiếp theo kèm bối cảnh"
+  "Like: more detail, a section for each topic, next steps with context": "Ví dụ: chi tiết hơn, mỗi chủ đề một mục, các bước tiếp theo kèm bối cảnh",
+  "Summary model server": "Máy chủ mô hình tóm tắt",
+  "Optional. The address of a model server on this computer, like http://127.0.0.1:8082. Summaries are written by it when it is running, and by Yogurt's own model when it is not.": "Tùy chọn. Địa chỉ của một máy chủ mô hình trên máy tính này, ví dụ http://127.0.0.1:8082. Khi đang chạy, nó viết các bản tóm tắt; khi không, mô hình riêng của Yogurt sẽ viết.",
+  "Connected to {model}": "Đã kết nối với {model}",
+  "Not reachable. Yogurt's own model writes summaries until it is.": "Không kết nối được. Mô hình riêng của Yogurt sẽ viết bản tóm tắt cho đến khi kết nối được.",
+  "Use an address on this computer, like http://127.0.0.1:8082.": "Hãy dùng một địa chỉ trên máy tính này, ví dụ http://127.0.0.1:8082.",
+  "Written by {model}": "Do {model} viết"
 }

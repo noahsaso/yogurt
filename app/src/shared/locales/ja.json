@@ -990,5 +990,11 @@
   "Right {key}": "右{key}",
   "Summary instructions": "要約の指示",
   "How you want summaries written. Used for new summaries and when you write them again.": "要約の書き方を指定します。新しい要約と、書き直すときに使われます。",
-  "Like: more detail, a section for each topic, next steps with context": "例：より詳しく、トピックごとにセクションを分ける、次のステップに背景を添える"
+  "Like: more detail, a section for each topic, next steps with context": "例：より詳しく、トピックごとにセクションを分ける、次のステップに背景を添える",
+  "Summary model server": "要約用モデルサーバー",
+  "Optional. The address of a model server on this computer, like http://127.0.0.1:8082. Summaries are written by it when it is running, and by Yogurt's own model when it is not.": "任意。このコンピュータ上のモデルサーバーのアドレス（例：http://127.0.0.1:8082）。起動中はそのサーバーが要約を書き、起動していないときは Yogurt 自身のモデルが書きます。",
+  "Connected to {model}": "{model} に接続しました",
+  "Not reachable. Yogurt's own model writes summaries until it is.": "接続できません。接続できるまでは Yogurt 自身のモデルが要約を書きます。",
+  "Use an address on this computer, like http://127.0.0.1:8082.": "このコンピュータ上のアドレスを使ってください（例：http://127.0.0.1:8082）。",
+  "Written by {model}": "{model} が作成"
 }

@@ -1065,5 +1065,11 @@
   "Right {key}": "{key} direito",
   "Summary instructions": "Instruções para resumos",
   "How you want summaries written. Used for new summaries and when you write them again.": "Como você quer que os resumos sejam escritos. Usadas em novos resumos e quando você os reescreve.",
-  "Like: more detail, a section for each topic, next steps with context": "Por exemplo: mais detalhes, uma seção para cada tópico, próximos passos com contexto"
+  "Like: more detail, a section for each topic, next steps with context": "Por exemplo: mais detalhes, uma seção para cada tópico, próximos passos com contexto",
+  "Summary model server": "Servidor de modelo para resumos",
+  "Optional. The address of a model server on this computer, like http://127.0.0.1:8082. Summaries are written by it when it is running, and by Yogurt's own model when it is not.": "Opcional. O endereço de um servidor de modelo neste computador, como http://127.0.0.1:8082. Ele escreve os resumos quando está em execução; caso contrário, o modelo do próprio Yogurt escreve.",
+  "Connected to {model}": "Conectado a {model}",
+  "Not reachable. Yogurt's own model writes summaries until it is.": "Inacessível. O modelo do próprio Yogurt escreve os resumos até que esteja disponível.",
+  "Use an address on this computer, like http://127.0.0.1:8082.": "Use um endereço neste computador, como http://127.0.0.1:8082.",
+  "Written by {model}": "Escrito por {model}"
 }

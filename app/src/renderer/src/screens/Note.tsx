@@ -653,6 +653,8 @@ function Enhanced({ notes, presentation, disabled, onChange, onBlur, onRetry, fo
           <Editor focus={focus} testId="note-enhanced-editor" label={t('Summary')} className="enhanced" markdown={handoff ? notes.enhanced ?? '' : writing ? draft : notes.enhanced ?? ''} streaming={writing && !handoff} editable={!writing && !rewriting && !disabled} onChange={onChange} onBlur={onBlur} />
         </div>
       </div>
+      {/* which model wrote it: Yogurt's own, or the person's model server (never said for a summary from before this was recorded) */}
+      {status === 'done' && !rewriting && notes.writtenBy && <p data-testid="note-written-by" className="mt-6 text-[12px] text-muted">{t('Written by {model}', { model: notes.writtenBy })}</p>}
       {/* the caret dot and the Summarizing pill show progress; a visible label here would ride the end of the text up and down */}
       {writing && <p className="sr-only" aria-live="polite">{t('Generating notes…')}</p>}
     </div>

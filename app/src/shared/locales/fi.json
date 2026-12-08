@@ -1053,5 +1053,11 @@
   "Right {key}": "Oikea {key}",
   "Summary instructions": "Yhteenvedon ohjeet",
   "How you want summaries written. Used for new summaries and when you write them again.": "Miten haluat yhteenvedot kirjoitettavan. Käytetään uusissa yhteenvedoissa ja kun kirjoitat ne uudelleen.",
-  "Like: more detail, a section for each topic, next steps with context": "Esimerkiksi: enemmän yksityiskohtia, osio jokaiselle aiheelle, seuraavat vaiheet taustoineen"
+  "Like: more detail, a section for each topic, next steps with context": "Esimerkiksi: enemmän yksityiskohtia, osio jokaiselle aiheelle, seuraavat vaiheet taustoineen",
+  "Summary model server": "Yhteenvetojen mallipalvelin",
+  "Optional. The address of a model server on this computer, like http://127.0.0.1:8082. Summaries are written by it when it is running, and by Yogurt's own model when it is not.": "Valinnainen. Tällä tietokoneella toimivan mallipalvelimen osoite, esimerkiksi http://127.0.0.1:8082. Se kirjoittaa yhteenvedot ollessaan käynnissä, muulloin ne kirjoittaa Yogurtin oma malli.",
+  "Connected to {model}": "Yhdistetty: {model}",
+  "Not reachable. Yogurt's own model writes summaries until it is.": "Ei tavoitettavissa. Yogurtin oma malli kirjoittaa yhteenvedot siihen asti.",
+  "Use an address on this computer, like http://127.0.0.1:8082.": "Käytä tämän tietokoneen osoitetta, esimerkiksi http://127.0.0.1:8082.",
+  "Written by {model}": "Kirjoittanut {model}"
 }

@@ -1088,5 +1088,11 @@
   "Right {key}": "Pravý {key}",
   "Summary instructions": "Pokyny pro shrnutí",
   "How you want summaries written. Used for new summaries and when you write them again.": "Jak chcete shrnutí psát. Použije se pro nová shrnutí a při jejich přepsání.",
-  "Like: more detail, a section for each topic, next steps with context": "Například: více podrobností, oddíl pro každé téma, další kroky s kontextem"
+  "Like: more detail, a section for each topic, next steps with context": "Například: více podrobností, oddíl pro každé téma, další kroky s kontextem",
+  "Summary model server": "Server modelu pro shrnutí",
+  "Optional. The address of a model server on this computer, like http://127.0.0.1:8082. Summaries are written by it when it is running, and by Yogurt's own model when it is not.": "Volitelné. Adresa serveru s modelem na tomto počítači, například http://127.0.0.1:8082. Když běží, píše shrnutí on, jinak je píše vlastní model Yogurtu.",
+  "Connected to {model}": "Připojeno k {model}",
+  "Not reachable. Yogurt's own model writes summaries until it is.": "Není dostupný. Dokud nebude, píše shrnutí vlastní model Yogurtu.",
+  "Use an address on this computer, like http://127.0.0.1:8082.": "Použijte adresu na tomto počítači, například http://127.0.0.1:8082.",
+  "Written by {model}": "Napsal {model}"
 }

@@ -1038,5 +1038,11 @@
   "Right {key}": "Kanang {key}",
   "Summary instructions": "Mga tagubilin sa buod",
   "How you want summaries written. Used for new summaries and when you write them again.": "Kung paano mo gustong isulat ang mga buod. Ginagamit sa mga bagong buod at kapag isinulat mo ulit ang mga ito.",
-  "Like: more detail, a section for each topic, next steps with context": "Halimbawa: mas detalyado, isang seksyon sa bawat paksa, mga susunod na hakbang na may konteksto"
+  "Like: more detail, a section for each topic, next steps with context": "Halimbawa: mas detalyado, isang seksyon sa bawat paksa, mga susunod na hakbang na may konteksto",
+  "Summary model server": "Server ng modelo para sa buod",
+  "Optional. The address of a model server on this computer, like http://127.0.0.1:8082. Summaries are written by it when it is running, and by Yogurt's own model when it is not.": "Opsyonal. Ang address ng isang model server sa computer na ito, gaya ng http://127.0.0.1:8082. Ito ang sumusulat ng mga buod kapag tumatakbo ito, at ang sariling modelo ng Yogurt kapag hindi.",
+  "Connected to {model}": "Nakakonekta sa {model}",
+  "Not reachable. Yogurt's own model writes summaries until it is.": "Hindi maabot. Ang sariling modelo ng Yogurt ang susulat ng mga buod hangga’t hindi ito naaabot.",
+  "Use an address on this computer, like http://127.0.0.1:8082.": "Gumamit ng address sa computer na ito, gaya ng http://127.0.0.1:8082.",
+  "Written by {model}": "Isinulat ng {model}"
 }

@@ -110,7 +110,7 @@ describe('hookReadAhead', () => {
   const stores: Store[] = []
   afterEach(() => { stores.splice(0).forEach((s) => s.close()); dirs.splice(0).forEach((d) => rmSync(d, { recursive: true, force: true })) })
 
-  function setup(o: { summaryManual?: boolean; live?: boolean; smallMac?: boolean; backlog?: () => number; contextSize?: number; instructions?: string; gate?: Promise<void>; language?: string | null; attendees?: Array<{ name: string; email: string | null }> } = {}) {
+  function setup(o: { summaryManual?: boolean; live?: boolean | (() => boolean); smallMac?: boolean; backlog?: () => number; contextSize?: number; instructions?: string; gate?: Promise<void>; language?: string | null; attendees?: Array<{ name: string; email: string | null }> } = {}) {
     const d = mkdtempSync(join(tmpdir(), 'yogurt-ahead-'))
     dirs.push(d)
     const store = openStore(join(d, 'yogurt.db'))
@@ -162,6 +162,20 @@ describe('hookReadAhead', () => {
     const s = setup({ contextSize, instructions: 'detail '.repeat(280) })
     await s.at(12, talk(12))
     expect(s.read.at(-1)!.startsWith(summaryHead(1))).toBe(true)
+  })
+
+  it('reads nothing while it is switched off (a model server writes the summaries), and reads again once it is on', async () => {
+    let on = false
+    const s = setup({ live: () => on })
+    await s.at(6, talk(12))
+    expect(s.read).toEqual([])
+    on = true
+    await s.at(12, talk(12))
+    expect(s.read.length).toBeGreaterThan(0)
+    on = false
+    const before = s.read.length
+    await s.stop()
+    expect(s.read).toHaveLength(before)
   })
 
   it('does no summary read-ahead or final prefill in manual mode', async () => {

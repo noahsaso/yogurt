@@ -1023,5 +1023,11 @@
   "Right {key}": "ডান {key}",
   "Summary instructions": "সারাংশের নির্দেশনা",
   "How you want summaries written. Used for new summaries and when you write them again.": "সারাংশ কীভাবে লেখা হবে তা জানান। নতুন সারাংশে এবং আবার লেখার সময় ব্যবহৃত হয়।",
-  "Like: more detail, a section for each topic, next steps with context": "যেমন: আরও বিস্তারিত, প্রতিটি বিষয়ের জন্য একটি অংশ, প্রসঙ্গসহ পরবর্তী পদক্ষেপ"
+  "Like: more detail, a section for each topic, next steps with context": "যেমন: আরও বিস্তারিত, প্রতিটি বিষয়ের জন্য একটি অংশ, প্রসঙ্গসহ পরবর্তী পদক্ষেপ",
+  "Summary model server": "সারাংশ মডেল সার্ভার",
+  "Optional. The address of a model server on this computer, like http://127.0.0.1:8082. Summaries are written by it when it is running, and by Yogurt's own model when it is not.": "ঐচ্ছিক। এই কম্পিউটারে চলা একটি মডেল সার্ভারের ঠিকানা, যেমন http://127.0.0.1:8082। এটি চালু থাকলে সারাংশ এটিই লেখে, না থাকলে Yogurt-এর নিজস্ব মডেল লেখে।",
+  "Connected to {model}": "{model}-এর সঙ্গে সংযুক্ত",
+  "Not reachable. Yogurt's own model writes summaries until it is.": "পৌঁছানো যাচ্ছে না। যতক্ষণ না যায়, Yogurt-এর নিজস্ব মডেল সারাংশ লিখবে।",
+  "Use an address on this computer, like http://127.0.0.1:8082.": "এই কম্পিউটারের একটি ঠিকানা ব্যবহার করুন, যেমন http://127.0.0.1:8082।",
+  "Written by {model}": "{model} লিখেছে"
 }

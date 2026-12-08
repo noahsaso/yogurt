@@ -1085,5 +1085,11 @@
   "Right {key}": "Правий {key}",
   "Summary instructions": "Інструкції для підсумків",
   "How you want summaries written. Used for new summaries and when you write them again.": "Як ви хочете, щоб писалися підсумки. Застосовуються до нових підсумків і коли ви їх переписуєте.",
-  "Like: more detail, a section for each topic, next steps with context": "Наприклад: більше деталей, розділ для кожної теми, наступні кроки з контекстом"
+  "Like: more detail, a section for each topic, next steps with context": "Наприклад: більше деталей, розділ для кожної теми, наступні кроки з контекстом",
+  "Summary model server": "Сервер моделі для підсумків",
+  "Optional. The address of a model server on this computer, like http://127.0.0.1:8082. Summaries are written by it when it is running, and by Yogurt's own model when it is not.": "Необов’язково. Адреса сервера моделі на цьому комп’ютері, наприклад http://127.0.0.1:8082. Коли він працює, підсумки пише він, а коли ні — власна модель Yogurt.",
+  "Connected to {model}": "Підключено до {model}",
+  "Not reachable. Yogurt's own model writes summaries until it is.": "Недоступний. Доки він недоступний, підсумки пише власна модель Yogurt.",
+  "Use an address on this computer, like http://127.0.0.1:8082.": "Вкажіть адресу на цьому комп’ютері, наприклад http://127.0.0.1:8082.",
+  "Written by {model}": "Написано моделлю {model}"
 }

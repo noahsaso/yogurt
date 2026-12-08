@@ -1102,5 +1102,11 @@
   "Right {key}": "{key} الأيمن",
   "Summary instructions": "تعليمات الملخص",
   "How you want summaries written. Used for new summaries and when you write them again.": "كيف تريد أن تُكتب الملخصات. تُستخدم للملخصات الجديدة وعند إعادة كتابتها.",
-  "Like: more detail, a section for each topic, next steps with context": "مثل: تفاصيل أكثر، قسم لكل موضوع، خطوات تالية مع سياقها"
+  "Like: more detail, a section for each topic, next steps with context": "مثل: تفاصيل أكثر، قسم لكل موضوع، خطوات تالية مع سياقها",
+  "Summary model server": "خادم نموذج الملخصات",
+  "Optional. The address of a model server on this computer, like http://127.0.0.1:8082. Summaries are written by it when it is running, and by Yogurt's own model when it is not.": "اختياري. عنوان خادم نموذج على هذا الكمبيوتر، مثل http://127.0.0.1:8082. يكتب الملخصات عندما يكون قيد التشغيل، ويكتبها نموذج Yogurt نفسه عندما لا يكون كذلك.",
+  "Connected to {model}": "متصل بـ {model}",
+  "Not reachable. Yogurt's own model writes summaries until it is.": "تعذّر الوصول إليه. يكتب نموذج Yogurt نفسه الملخصات إلى أن يصبح متاحًا.",
+  "Use an address on this computer, like http://127.0.0.1:8082.": "استخدم عنوانًا على هذا الكمبيوتر، مثل http://127.0.0.1:8082.",
+  "Written by {model}": "كتبه {model}"
 }
