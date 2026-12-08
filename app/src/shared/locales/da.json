@@ -1047,5 +1047,11 @@
   "Right {key}": "Højre {key}",
   "Summary instructions": "Instruktioner til opsummeringer",
   "How you want summaries written. Used for new summaries and when you write them again.": "Sådan vil du have opsummeringer skrevet. Bruges til nye opsummeringer, og når du skriver dem igen.",
-  "Like: more detail, a section for each topic, next steps with context": "F.eks.: flere detaljer, et afsnit for hvert emne, næste skridt med kontekst"
+  "Like: more detail, a section for each topic, next steps with context": "F.eks.: flere detaljer, et afsnit for hvert emne, næste skridt med kontekst",
+  "Summary model server": "Modelserver til opsummeringer",
+  "Optional. The address of a model server on this computer, like http://127.0.0.1:8082. Summaries are written by it when it is running, and by Yogurt's own model when it is not.": "Valgfrit. Adressen på en modelserver på denne computer, f.eks. http://127.0.0.1:8082. Den skriver opsummeringer, når den kører, og Yogurts egen model gør det, når den ikke gør.",
+  "Connected to {model}": "Forbundet til {model}",
+  "Not reachable. Yogurt's own model writes summaries until it is.": "Kan ikke nås. Yogurts egen model skriver opsummeringer, indtil den kan.",
+  "Use an address on this computer, like http://127.0.0.1:8082.": "Brug en adresse på denne computer, f.eks. http://127.0.0.1:8082.",
+  "Written by {model}": "Skrevet af {model}"
 }

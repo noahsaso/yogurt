@@ -990,5 +990,11 @@
   "Right {key}": "{key} kanan",
   "Summary instructions": "Arahan ringkasan",
   "How you want summaries written. Used for new summaries and when you write them again.": "Cara anda mahu ringkasan ditulis. Digunakan untuk ringkasan baharu dan apabila anda menulisnya semula.",
-  "Like: more detail, a section for each topic, next steps with context": "Contohnya: lebih terperinci, satu bahagian bagi setiap topik, langkah seterusnya dengan konteks"
+  "Like: more detail, a section for each topic, next steps with context": "Contohnya: lebih terperinci, satu bahagian bagi setiap topik, langkah seterusnya dengan konteks",
+  "Summary model server": "Pelayan model ringkasan",
+  "Optional. The address of a model server on this computer, like http://127.0.0.1:8082. Summaries are written by it when it is running, and by Yogurt's own model when it is not.": "Pilihan. Alamat pelayan model pada komputer ini, seperti http://127.0.0.1:8082. Ringkasan ditulis olehnya apabila ia berjalan, dan oleh model Yogurt sendiri apabila tidak.",
+  "Connected to {model}": "Disambungkan ke {model}",
+  "Not reachable. Yogurt's own model writes summaries until it is.": "Tidak dapat dicapai. Model Yogurt sendiri menulis ringkasan sehingga ia dapat dicapai.",
+  "Use an address on this computer, like http://127.0.0.1:8082.": "Gunakan alamat pada komputer ini, seperti http://127.0.0.1:8082.",
+  "Written by {model}": "Ditulis oleh {model}"
 }

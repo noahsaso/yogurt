@@ -1023,5 +1023,11 @@
   "Right {key}": "Jobb {key}",
   "Summary instructions": "Összefoglaló-utasítások",
   "How you want summaries written. Used for new summaries and when you write them again.": "Hogyan készüljenek az összefoglalók. Az új összefoglalókra és az újraírásukra vonatkozik.",
-  "Like: more detail, a section for each topic, next steps with context": "Például: több részlet, külön szakasz minden témához, következő lépések kontextussal"
+  "Like: more detail, a section for each topic, next steps with context": "Például: több részlet, külön szakasz minden témához, következő lépések kontextussal",
+  "Summary model server": "Összefoglaló-modellszerver",
+  "Optional. The address of a model server on this computer, like http://127.0.0.1:8082. Summaries are written by it when it is running, and by Yogurt's own model when it is not.": "Nem kötelező. Egy ezen a számítógépen futó modellszerver címe, például http://127.0.0.1:8082. Ha fut, az írja az összefoglalókat, különben a Yogurt saját modellje.",
+  "Connected to {model}": "Csatlakozva: {model}",
+  "Not reachable. Yogurt's own model writes summaries until it is.": "Nem érhető el. Addig a Yogurt saját modellje írja az összefoglalókat.",
+  "Use an address on this computer, like http://127.0.0.1:8082.": "Ezen a számítógépen lévő címet adj meg, például http://127.0.0.1:8082.",
+  "Written by {model}": "Írta: {model}"
 }

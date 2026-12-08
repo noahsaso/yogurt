@@ -341,6 +341,7 @@ export function Settings({ revision = 0, indexing = false, focus, shortcuts }: {
           <h2 className="settings-section-heading">{t('Summary')}</h2>
           <div className="settings-group">
             <SummaryInstructions />
+            <SummaryServer />
             <div className="settings-row">
               <div className="settings-row-copy">
                 <label htmlFor="recording-credit" className="settings-label">{t('Add “{credit}”', { credit: t('Recorded with {app}', { app: 'Yogurt' }) })}</label>
@@ -526,6 +527,51 @@ function SummaryInstructions() {
           rows={4} maxLength={SUMMARY_INSTRUCTIONS_MAX} spellCheck disabled={saved === undefined} value={text}
           placeholder={t('Like: more detail, a section for each topic, next steps with context')}
           onChange={(e) => setText(e.target.value)} onBlur={() => void save(true)} className="settings-instructions-field" />
+      </div>
+    </div></LoadingContent>
+  )
+}
+
+/**
+ * The person's own model server for summaries (llama.cpp's llama-server, or anything with the same chat API), on this
+ * computer only. Saved when the field is left or Enter is pressed, and when Settings goes off screen with it changed.
+ */
+function SummaryServer() {
+  const [saved, setSaved] = useState<string>()
+  const [text, setText] = useState('')
+  /** what the line under the field says: the model that answers there, none, or that the address was not accepted */
+  const [state, setState] = useState<{ model?: string; refused?: boolean }>()
+  const latest = useRef({ text: '', saved: undefined as string | undefined })
+  latest.current = { text, saved }
+  useEffect(() => {
+    void window.yogurt.settings.get().then(async (s) => {
+      setSaved(s.summaryServer); setText(s.summaryServer)
+      if (s.summaryServer) setState(await window.yogurt.settings.checkSummaryServer())
+    })
+  }, [])
+  const save = async (shown: boolean) => {
+    const typed = latest.current.text.trim()
+    if (latest.current.saved === undefined || typed === latest.current.saved) return
+    const kept = await window.yogurt.settings.setSummaryServer(typed)
+    if (!shown) return
+    if (!kept) { setState({ refused: true }); return }
+    setSaved(kept.url); setText(kept.url)
+    setState(kept.url ? { model: kept.model } : undefined)
+  }
+  useEffect(() => () => { void save(false) }, [])
+  return (
+    <LoadingContent pending={saved === undefined}><div className="settings-row">
+      <div className="settings-row-copy">
+        <label htmlFor="settings-summary-server" className="settings-label">{t('Summary model server')}</label>
+        <p id="settings-summary-server-description" className="settings-description">{t("Optional. The address of a model server on this computer, like http://127.0.0.1:8082. Summaries are written by it when it is running, and by Yogurt's own model when it is not.")}</p>
+        <input id="settings-summary-server" data-testid="settings-summary-server" aria-describedby="settings-summary-server-description settings-summary-server-status"
+          type="text" inputMode="url" autoComplete="off" autoCapitalize="off" spellCheck={false} maxLength={200} disabled={saved === undefined} value={text} placeholder="http://127.0.0.1:8082"
+          onChange={(e) => { setText(e.target.value); if (state?.refused) setState(undefined) }} onBlur={() => void save(true)} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
+          className="settings-server-field" />
+        <p id="settings-summary-server-status" data-testid="settings-summary-server-status" role="status" className="settings-description">
+          {state?.refused ? t('Use an address on this computer, like http://127.0.0.1:8082.')
+            : !state || !saved ? '' : state.model ? t('Connected to {model}', { model: state.model }) : t("Not reachable. Yogurt's own model writes summaries until it is.")}
+        </p>
       </div>
     </div></LoadingContent>
   )

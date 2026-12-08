@@ -990,5 +990,11 @@
   "Right {key}": "{key} ขวา",
   "Summary instructions": "คำแนะนำสำหรับสรุป",
   "How you want summaries written. Used for new summaries and when you write them again.": "คุณต้องการให้เขียนสรุปอย่างไร ใช้กับสรุปใหม่และเมื่อคุณเขียนใหม่อีกครั้ง",
-  "Like: more detail, a section for each topic, next steps with context": "เช่น: รายละเอียดมากขึ้น หนึ่งหัวข้อย่อยต่อหนึ่งเรื่อง ขั้นตอนถัดไปพร้อมบริบท"
+  "Like: more detail, a section for each topic, next steps with context": "เช่น: รายละเอียดมากขึ้น หนึ่งหัวข้อย่อยต่อหนึ่งเรื่อง ขั้นตอนถัดไปพร้อมบริบท",
+  "Summary model server": "เซิร์ฟเวอร์โมเดลสำหรับสรุป",
+  "Optional. The address of a model server on this computer, like http://127.0.0.1:8082. Summaries are written by it when it is running, and by Yogurt's own model when it is not.": "ไม่บังคับ ที่อยู่ของเซิร์ฟเวอร์โมเดลบนคอมพิวเตอร์เครื่องนี้ เช่น http://127.0.0.1:8082 เมื่อเซิร์ฟเวอร์ทำงานอยู่จะเป็นผู้เขียนสรุป และเมื่อไม่ทำงาน โมเดลของ Yogurt เองจะเขียนแทน",
+  "Connected to {model}": "เชื่อมต่อกับ {model} แล้ว",
+  "Not reachable. Yogurt's own model writes summaries until it is.": "เข้าถึงไม่ได้ โมเดลของ Yogurt เองจะเขียนสรุปจนกว่าจะเข้าถึงได้",
+  "Use an address on this computer, like http://127.0.0.1:8082.": "ใช้ที่อยู่บนคอมพิวเตอร์เครื่องนี้ เช่น http://127.0.0.1:8082",
+  "Written by {model}": "เขียนโดย {model}"
 }

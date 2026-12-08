@@ -990,5 +990,11 @@
   "Right {key}": "右{key}",
   "Summary instructions": "摘要指示",
   "How you want summaries written. Used for new summaries and when you write them again.": "你希望摘要怎麼寫。用於新摘要以及重新撰寫摘要時。",
-  "Like: more detail, a section for each topic, next steps with context": "例如：更詳細、每個主題一個小節、附上背景的後續步驟"
+  "Like: more detail, a section for each topic, next steps with context": "例如：更詳細、每個主題一個小節、附上背景的後續步驟",
+  "Summary model server": "摘要模型伺服器",
+  "Optional. The address of a model server on this computer, like http://127.0.0.1:8082. Summaries are written by it when it is running, and by Yogurt's own model when it is not.": "選填。這部電腦上模型伺服器的位址，例如 http://127.0.0.1:8082。伺服器執行時由它撰寫摘要，未執行時由 Yogurt 內建的模型撰寫。",
+  "Connected to {model}": "已連線到 {model}",
+  "Not reachable. Yogurt's own model writes summaries until it is.": "無法連線。連上之前由 Yogurt 內建的模型撰寫摘要。",
+  "Use an address on this computer, like http://127.0.0.1:8082.": "請使用這部電腦上的位址，例如 http://127.0.0.1:8082。",
+  "Written by {model}": "由 {model} 撰寫"
 }

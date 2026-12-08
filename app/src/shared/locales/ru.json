@@ -1085,5 +1085,11 @@
   "Right {key}": "Правый {key}",
   "Summary instructions": "Инструкции для сводок",
   "How you want summaries written. Used for new summaries and when you write them again.": "Как вы хотите, чтобы писались сводки. Применяются к новым сводкам и при их переписывании.",
-  "Like: more detail, a section for each topic, next steps with context": "Например: больше деталей, раздел для каждой темы, следующие шаги с контекстом"
+  "Like: more detail, a section for each topic, next steps with context": "Например: больше деталей, раздел для каждой темы, следующие шаги с контекстом",
+  "Summary model server": "Сервер модели для сводок",
+  "Optional. The address of a model server on this computer, like http://127.0.0.1:8082. Summaries are written by it when it is running, and by Yogurt's own model when it is not.": "Необязательно. Адрес сервера модели на этом компьютере, например http://127.0.0.1:8082. Когда он запущен, сводки пишет он, а когда нет — собственная модель Yogurt.",
+  "Connected to {model}": "Подключено к {model}",
+  "Not reachable. Yogurt's own model writes summaries until it is.": "Недоступен. Пока он недоступен, сводки пишет собственная модель Yogurt.",
+  "Use an address on this computer, like http://127.0.0.1:8082.": "Укажите адрес на этом компьютере, например http://127.0.0.1:8082.",
+  "Written by {model}": "Написано моделью {model}"
 }

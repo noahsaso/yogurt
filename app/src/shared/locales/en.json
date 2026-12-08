@@ -495,5 +495,11 @@
   "{label}: {value}": "{label}: {value}",
   "Summary instructions": "Summary instructions",
   "How you want summaries written. Used for new summaries and when you write them again.": "How you want summaries written. Used for new summaries and when you write them again.",
-  "Like: more detail, a section for each topic, next steps with context": "Like: more detail, a section for each topic, next steps with context"
+  "Like: more detail, a section for each topic, next steps with context": "Like: more detail, a section for each topic, next steps with context",
+  "Summary model server": "Summary model server",
+  "Optional. The address of a model server on this computer, like http://127.0.0.1:8082. Summaries are written by it when it is running, and by Yogurt's own model when it is not.": "Optional. The address of a model server on this computer, like http://127.0.0.1:8082. Summaries are written by it when it is running, and by Yogurt's own model when it is not.",
+  "Connected to {model}": "Connected to {model}",
+  "Not reachable. Yogurt's own model writes summaries until it is.": "Not reachable. Yogurt's own model writes summaries until it is.",
+  "Use an address on this computer, like http://127.0.0.1:8082.": "Use an address on this computer, like http://127.0.0.1:8082.",
+  "Written by {model}": "Written by {model}"
 }

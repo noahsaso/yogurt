@@ -1023,5 +1023,11 @@
   "Right {key}": "Sağ {key}",
   "Summary instructions": "Özet talimatları",
   "How you want summaries written. Used for new summaries and when you write them again.": "Özetlerin nasıl yazılmasını istediğiniz. Yeni özetlerde ve onları yeniden yazdığınızda kullanılır.",
-  "Like: more detail, a section for each topic, next steps with context": "Örneğin: daha fazla ayrıntı, her konu için bir bölüm, bağlamıyla birlikte sonraki adımlar"
+  "Like: more detail, a section for each topic, next steps with context": "Örneğin: daha fazla ayrıntı, her konu için bir bölüm, bağlamıyla birlikte sonraki adımlar",
+  "Summary model server": "Özet modeli sunucusu",
+  "Optional. The address of a model server on this computer, like http://127.0.0.1:8082. Summaries are written by it when it is running, and by Yogurt's own model when it is not.": "İsteğe bağlı. Bu bilgisayardaki bir model sunucusunun adresi, örneğin http://127.0.0.1:8082. Çalışırken özetleri o yazar, çalışmıyorken Yogurt’un kendi modeli yazar.",
+  "Connected to {model}": "{model} modeline bağlandı",
+  "Not reachable. Yogurt's own model writes summaries until it is.": "Ulaşılamıyor. Ulaşılana kadar özetleri Yogurt’un kendi modeli yazar.",
+  "Use an address on this computer, like http://127.0.0.1:8082.": "Bu bilgisayardaki bir adres kullanın, örneğin http://127.0.0.1:8082.",
+  "Written by {model}": "{model} tarafından yazıldı"
 }

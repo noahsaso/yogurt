@@ -1066,5 +1066,11 @@
   "Right {key}": "{key} dreapta",
   "Summary instructions": "Instrucțiuni pentru rezumate",
   "How you want summaries written. Used for new summaries and when you write them again.": "Cum vrei să fie scrise rezumatele. Se folosesc pentru rezumatele noi și când le rescrii.",
-  "Like: more detail, a section for each topic, next steps with context": "De exemplu: mai multe detalii, o secțiune pentru fiecare subiect, pași următori cu context"
+  "Like: more detail, a section for each topic, next steps with context": "De exemplu: mai multe detalii, o secțiune pentru fiecare subiect, pași următori cu context",
+  "Summary model server": "Server de model pentru rezumate",
+  "Optional. The address of a model server on this computer, like http://127.0.0.1:8082. Summaries are written by it when it is running, and by Yogurt's own model when it is not.": "Opțional. Adresa unui server de model de pe acest computer, de exemplu http://127.0.0.1:8082. Scrie rezumatele când rulează; altfel le scrie modelul propriu al Yogurt.",
+  "Connected to {model}": "Conectat la {model}",
+  "Not reachable. Yogurt's own model writes summaries until it is.": "Nu poate fi accesat. Până atunci, rezumatele sunt scrise de modelul propriu al Yogurt.",
+  "Use an address on this computer, like http://127.0.0.1:8082.": "Folosește o adresă de pe acest computer, de exemplu http://127.0.0.1:8082.",
+  "Written by {model}": "Scris de {model}"
 }

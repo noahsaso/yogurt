@@ -310,6 +310,19 @@ it('translates the summary instructions setting in every locale', () => {
   }
 })
 
+it('translates the summary model server setting and the note\'s model line in every locale', () => {
+  for (const key of ['Summary model server', "Optional. The address of a model server on this computer, like http://127.0.0.1:8082. Summaries are written by it when it is running, and by Yogurt's own model when it is not.",
+    'Connected to {model}', "Not reachable. Yogurt's own model writes summaries until it is.", 'Use an address on this computer, like http://127.0.0.1:8082.', 'Written by {model}']) {
+    expect(keys).toContain(key)
+    for (const { id } of LOCALES) {
+      expect(load(id)[key]).toBeTypeOf('string')
+      expect(load(id)[key]).not.toBe('')
+      expect(blanks(load(id)[key] as string)).toEqual(blanks(key))
+      if (id !== 'en') expect(load(id)[key]).not.toBe(key)
+    }
+  }
+})
+
 it('translates the ungrouped people heading in every locale', () => {
   expect(keys).toContain('Other people')
   for (const { id } of LOCALES) {

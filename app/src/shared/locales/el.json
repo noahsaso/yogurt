@@ -1050,5 +1050,11 @@
   "Right {key}": "Δεξί {key}",
   "Summary instructions": "Οδηγίες σύνοψης",
   "How you want summaries written. Used for new summaries and when you write them again.": "Πώς θέλετε να γράφονται οι συνόψεις. Χρησιμοποιούνται για νέες συνόψεις και όταν τις γράφετε ξανά.",
-  "Like: more detail, a section for each topic, next steps with context": "Π.χ.: περισσότερες λεπτομέρειες, μια ενότητα για κάθε θέμα, επόμενα βήματα με πλαίσιο"
+  "Like: more detail, a section for each topic, next steps with context": "Π.χ.: περισσότερες λεπτομέρειες, μια ενότητα για κάθε θέμα, επόμενα βήματα με πλαίσιο",
+  "Summary model server": "Διακομιστής μοντέλου συνόψεων",
+  "Optional. The address of a model server on this computer, like http://127.0.0.1:8082. Summaries are written by it when it is running, and by Yogurt's own model when it is not.": "Προαιρετικό. Η διεύθυνση ενός διακομιστή μοντέλου σε αυτόν τον υπολογιστή, π.χ. http://127.0.0.1:8082. Γράφει τις συνόψεις όταν εκτελείται, αλλιώς τις γράφει το μοντέλο του ίδιου του Yogurt.",
+  "Connected to {model}": "Συνδέθηκε με {model}",
+  "Not reachable. Yogurt's own model writes summaries until it is.": "Δεν είναι προσβάσιμος. Μέχρι να γίνει, τις συνόψεις τις γράφει το μοντέλο του ίδιου του Yogurt.",
+  "Use an address on this computer, like http://127.0.0.1:8082.": "Χρησιμοποιήστε μια διεύθυνση σε αυτόν τον υπολογιστή, π.χ. http://127.0.0.1:8082.",
+  "Written by {model}": "Γράφτηκε από {model}"
 }

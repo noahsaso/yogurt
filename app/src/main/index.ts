@@ -36,7 +36,7 @@ import { pathToFileURL } from 'node:url'
 import { isFake, modelsFolder, userDataDir } from './paths'
 import { ensureDesktopEntry } from './linuxDesktopEntry'
 import { logToFile } from './log'
-import { beginReminderOnboarding, meetingRemindersSetting, detectsMeetings, includesRecordingCredit, tellsSpeakersApart, loadSettings, localeOf, keepsRecording, recordingReminderOn, spokenSetting, stopsWhenCallEnds, updateSettings, migrateVisibility, visibilityOf, summaryLanguageSetting, summaryInstructionsSetting } from './settings'
+import { beginReminderOnboarding, meetingRemindersSetting, detectsMeetings, includesRecordingCredit, tellsSpeakersApart, loadSettings, localeOf, keepsRecording, recordingReminderOn, spokenSetting, stopsWhenCallEnds, updateSettings, migrateVisibility, visibilityOf, summaryLanguageSetting, summaryInstructionsSetting, summaryServerSetting } from './settings'
 import { CALL_GONE_MS, micPids, useCallApps, watchEveryMs, type MicApp } from './detect'
 import { systemLocale } from './locale'
 import { onLanguage, setLanguage, t } from '../shared/i18n'
@@ -95,6 +95,8 @@ import { hookPrecompute } from './voices/precompute'
 import { passedMeetings } from './voices/passed'
 import { embedProcess, voicesProcess } from './voices/process'
 import { hookReadAhead, readAheadAllowed } from './notes/readAhead'
+import { createExternalModel } from './notes/external'
+import { notesModelName } from './models'
 import { createQueue, isSmallMac, notesMemory } from './notes/queue'
 import type { ContextChip } from '../shared/askContext'
 import { Library } from './library/store'
@@ -779,7 +781,10 @@ app.whenReady().then(() => {
   const usedGranola = isFake() ? process.env.YOGURT_FAKE_GRANOLA === '1' : granolaUsed()
   // set once the voice model's download exists, further down
   let speakersApartChanged: (() => void) | undefined
+  // the person's own model server for summaries, when they set one up in Settings (notes/external.ts)
+  const summaryServer = createExternalModel({ url: () => summaryServerSetting(loadSettings(settingsFile)) })
   const preferences = hookPreferences({
+    checkSummaryServer: () => summaryServer.check(),
     betaChanged: (key) => { if (key === 'tellSpeakersApart') speakersApartChanged?.(); },
     detectionChanged: on => detectionChanged(on),
     usedGranola,
@@ -985,7 +990,8 @@ app.whenReady().then(() => {
   onMeetingStop(() => queue.recordingChanged())
   // the meeting is read into the model as it happens, so its notes start within seconds of stopping
   const readAhead = hookReadAhead({
-    store, queue, model, live: readsAhead, backlogMs: transcriptionBacklogMs, language: meetingLanguage, summaryInstructions: () => summaryInstructionsSetting(loadSettings(settingsFile)),
+    // never while a model server writes the summaries: Yogurt's own model would load and read every meeting beside it
+    store, queue, model, live: () => readsAhead && !summaryServerSetting(loadSettings(settingsFile)), backlogMs: transcriptionBacklogMs, language: meetingLanguage, summaryInstructions: () => summaryInstructionsSetting(loadSettings(settingsFile)),
     transcribed: async (id) => { await recordingFinished(id); await transcriptFinished(id) }, onStart: onMeetingStart, onStop: onMeetingStop,
   })
   const folderSuggestions = createFolderSuggestions({ store, queue, model, changed: () => win?.webContents.send('folders:changed') })
@@ -1047,6 +1053,7 @@ app.whenReady().then(() => {
     showLoading: platform !== 'darwin',
     summaryLanguage: () => summaryLanguageSetting(loadSettings(settingsFile)),
     summaryInstructions: () => summaryInstructionsSetting(loadSettings(settingsFile)),
+    external: summaryServer, modelName: () => notesModelName(bundledCatalog, model.loaded() ?? setup.notesPath()),
     store, queue, model, language: meetingLanguage, onStop: onMeetingStopSaved, named: (id) => callNames.finished(id), earlier: (id) => readAhead.parts(id), me,
     transcribed: async (id) => { await recordingFinished(id); await transcriptFinished(id) },
     send: (v) => win?.webContents.send('notes:changed', v),
