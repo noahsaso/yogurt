@@ -50,9 +50,18 @@ type Opts = { /** the person's own name in Settings, and the Mac's: never a name
 /** all that telling the person recording from the other side needs of a reading: who it marked, and who they are */
 type Marks = Pick<CallSample, 'speaking' | 'me'>
 
-const isMe = (name: string, s: Pick<CallSample, 'me'>, o: Opts) => {
+const isMe = (name: string, s: Pick<CallSample, 'me'> & { participants?: string[] }, o: Opts) => {
   const n = norm(name)
-  return (s.me != null && norm(s.me) === n) || (o.myNames ?? []).some((m) => m && norm(m) === n)
+  if ((s.me != null && norm(s.me) === n) || (o.myNames ?? []).some((m) => m && norm(m) === n)) return true
+  // The call app shows my full name ("Alex Morgan") where Settings and the Mac only know the first ("Alex"), and does
+  // not say which tile is mine: the one person in the call whose name starts with it is me. Not when the app marks a
+  // tile as mine, and not when two people share that first name.
+  if (s.me != null) return false
+  return (o.myNames ?? []).some((m) => {
+    const first = m ? norm(m) : ''
+    if (first.length < 2 || !n.startsWith(`${first} `)) return false
+    return new Set((s.participants ?? []).map(norm).filter((p) => p === first || p.startsWith(`${first} `))).size === 1
+  })
 }
 
 // A talking mark that stays on a tile while others come and go is not talking (#112: an 8-person Meet read "2 of 8"
