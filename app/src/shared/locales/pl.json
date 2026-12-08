@@ -1090,5 +1090,8 @@
   "Next page": "Następna strona",
   "Clear {filter}": "Wyczyść {filter}",
   "{label}: {value}": "{label}: {value}",
-  "Right {key}": "Prawy {key}"
+  "Right {key}": "Prawy {key}",
+  "Summary instructions": "Instrukcje do podsumowań",
+  "How you want summaries written. Used for new summaries and when you write them again.": "Jak mają być pisane podsumowania. Stosowane do nowych podsumowań i przy ich ponownym pisaniu.",
+  "Like: more detail, a section for each topic, next steps with context": "Na przykład: więcej szczegółów, sekcja dla każdego tematu, kolejne kroki z kontekstem"
 }

@@ -1029,5 +1029,8 @@
   "Next page": "अगला पृष्ठ",
   "Clear {filter}": "{filter} साफ़ करें",
   "{label}: {value}": "{label}: {value}",
-  "Right {key}": "दायाँ {key}"
+  "Right {key}": "दायाँ {key}",
+  "Summary instructions": "सारांश के निर्देश",
+  "How you want summaries written. Used for new summaries and when you write them again.": "आप सारांश कैसे लिखवाना चाहते हैं। नए सारांशों के लिए और उन्हें दोबारा लिखते समय इस्तेमाल होते हैं।",
+  "Like: more detail, a section for each topic, next steps with context": "जैसे: ज़्यादा विवरण, हर विषय के लिए एक अनुभाग, संदर्भ के साथ अगले कदम"
 }

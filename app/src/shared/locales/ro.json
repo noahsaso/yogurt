@@ -1063,5 +1063,8 @@
   "Next page": "Pagina următoare",
   "Clear {filter}": "Șterge {filter}",
   "{label}: {value}": "{label}: {value}",
-  "Right {key}": "{key} dreapta"
+  "Right {key}": "{key} dreapta",
+  "Summary instructions": "Instrucțiuni pentru rezumate",
+  "How you want summaries written. Used for new summaries and when you write them again.": "Cum vrei să fie scrise rezumatele. Se folosesc pentru rezumatele noi și când le rescrii.",
+  "Like: more detail, a section for each topic, next steps with context": "De exemplu: mai multe detalii, o secțiune pentru fiecare subiect, pași următori cu context"
 }

@@ -1044,5 +1044,8 @@
   "Next page": "Nächste Seite",
   "Clear {filter}": "{filter} löschen",
   "{label}: {value}": "{label}: {value}",
-  "Right {key}": "{key} rechts"
+  "Right {key}": "{key} rechts",
+  "Summary instructions": "Anweisungen für Zusammenfassungen",
+  "How you want summaries written. Used for new summaries and when you write them again.": "Wie Zusammenfassungen geschrieben werden sollen. Gilt für neue Zusammenfassungen und wenn du sie neu schreibst.",
+  "Like: more detail, a section for each topic, next steps with context": "Zum Beispiel: mehr Details, ein Abschnitt pro Thema, nächste Schritte mit Kontext"
 }

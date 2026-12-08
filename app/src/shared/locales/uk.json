@@ -1082,5 +1082,8 @@
   "Next page": "Наступна сторінка",
   "Clear {filter}": "Очистити {filter}",
   "{label}: {value}": "{label}: {value}",
-  "Right {key}": "Правий {key}"
+  "Right {key}": "Правий {key}",
+  "Summary instructions": "Інструкції для підсумків",
+  "How you want summaries written. Used for new summaries and when you write them again.": "Як ви хочете, щоб писалися підсумки. Застосовуються до нових підсумків і коли ви їх переписуєте.",
+  "Like: more detail, a section for each topic, next steps with context": "Наприклад: більше деталей, розділ для кожної теми, наступні кроки з контекстом"
 }

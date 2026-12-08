@@ -987,5 +987,8 @@
   "Next page": "下一頁",
   "Clear {filter}": "清除{filter}",
   "{label}: {value}": "{label}：{value}",
-  "Right {key}": "右{key}"
+  "Right {key}": "右{key}",
+  "Summary instructions": "摘要指示",
+  "How you want summaries written. Used for new summaries and when you write them again.": "你希望摘要怎麼寫。用於新摘要以及重新撰寫摘要時。",
+  "Like: more detail, a section for each topic, next steps with context": "例如：更詳細、每個主題一個小節、附上背景的後續步驟"
 }

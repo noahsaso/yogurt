@@ -1047,5 +1047,8 @@
   "Next page": "Επόμενη σελίδα",
   "Clear {filter}": "Εκκαθάριση {filter}",
   "{label}: {value}": "{label}: {value}",
-  "Right {key}": "Δεξί {key}"
+  "Right {key}": "Δεξί {key}",
+  "Summary instructions": "Οδηγίες σύνοψης",
+  "How you want summaries written. Used for new summaries and when you write them again.": "Πώς θέλετε να γράφονται οι συνόψεις. Χρησιμοποιούνται για νέες συνόψεις και όταν τις γράφετε ξανά.",
+  "Like: more detail, a section for each topic, next steps with context": "Π.χ.: περισσότερες λεπτομέρειες, μια ενότητα για κάθε θέμα, επόμενα βήματα με πλαίσιο"
 }

@@ -1065,5 +1065,8 @@
   "Next page": "Pagina successiva",
   "Clear {filter}": "Cancella {filter}",
   "{label}: {value}": "{label}: {value}",
-  "Right {key}": "{key} destro"
+  "Right {key}": "{key} destro",
+  "Summary instructions": "Istruzioni per i riepiloghi",
+  "How you want summaries written. Used for new summaries and when you write them again.": "Come vuoi che vengano scritti i riepiloghi. Usate per i nuovi riepiloghi e quando li riscrivi.",
+  "Like: more detail, a section for each topic, next steps with context": "Ad esempio: più dettagli, una sezione per ogni argomento, prossimi passi con il contesto"
 }

@@ -1044,5 +1044,8 @@
   "Next page": "Næste side",
   "Clear {filter}": "Ryd {filter}",
   "{label}: {value}": "{label}: {value}",
-  "Right {key}": "Højre {key}"
+  "Right {key}": "Højre {key}",
+  "Summary instructions": "Instruktioner til opsummeringer",
+  "How you want summaries written. Used for new summaries and when you write them again.": "Sådan vil du have opsummeringer skrevet. Bruges til nye opsummeringer, og når du skriver dem igen.",
+  "Like: more detail, a section for each topic, next steps with context": "F.eks.: flere detaljer, et afsnit for hvert emne, næste skridt med kontekst"
 }

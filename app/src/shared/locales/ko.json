@@ -987,5 +987,8 @@
   "Next page": "다음 페이지",
   "Clear {filter}": "{filter} 지우기",
   "{label}: {value}": "{label}: {value}",
-  "Right {key}": "오른쪽 {key}"
+  "Right {key}": "오른쪽 {key}",
+  "Summary instructions": "요약 지침",
+  "How you want summaries written. Used for new summaries and when you write them again.": "요약을 어떻게 작성할지 적어 주세요. 새 요약과 다시 작성할 때 적용됩니다.",
+  "Like: more detail, a section for each topic, next steps with context": "예: 더 자세하게, 주제마다 섹션 하나, 맥락이 담긴 다음 단계"
 }

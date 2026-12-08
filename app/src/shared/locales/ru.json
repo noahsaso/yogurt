@@ -1082,5 +1082,8 @@
   "Next page": "Следующая страница",
   "Clear {filter}": "Очистить {filter}",
   "{label}: {value}": "{label}: {value}",
-  "Right {key}": "Правый {key}"
+  "Right {key}": "Правый {key}",
+  "Summary instructions": "Инструкции для сводок",
+  "How you want summaries written. Used for new summaries and when you write them again.": "Как вы хотите, чтобы писались сводки. Применяются к новым сводкам и при их переписывании.",
+  "Like: more detail, a section for each topic, next steps with context": "Например: больше деталей, раздел для каждой темы, следующие шаги с контекстом"
 }

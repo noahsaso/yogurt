@@ -492,5 +492,8 @@
   "Previous page": "Previous page",
   "Next page": "Next page",
   "Clear {filter}": "Clear {filter}",
-  "{label}: {value}": "{label}: {value}"
+  "{label}: {value}": "{label}: {value}",
+  "Summary instructions": "Summary instructions",
+  "How you want summaries written. Used for new summaries and when you write them again.": "How you want summaries written. Used for new summaries and when you write them again.",
+  "Like: more detail, a section for each topic, next steps with context": "Like: more detail, a section for each topic, next steps with context"
 }

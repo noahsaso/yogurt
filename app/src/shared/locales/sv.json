@@ -1044,5 +1044,8 @@
   "Next page": "Nästa sida",
   "Clear {filter}": "Rensa {filter}",
   "{label}: {value}": "{label}: {value}",
-  "Right {key}": "Höger {key}"
+  "Right {key}": "Höger {key}",
+  "Summary instructions": "Instruktioner för sammanfattningar",
+  "How you want summaries written. Used for new summaries and when you write them again.": "Hur du vill att sammanfattningar ska skrivas. Används för nya sammanfattningar och när du skriver om dem.",
+  "Like: more detail, a section for each topic, next steps with context": "Till exempel: mer detaljer, ett avsnitt för varje ämne, nästa steg med sammanhang"
 }

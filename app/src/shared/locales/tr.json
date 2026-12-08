@@ -1020,5 +1020,8 @@
   "Next page": "Sonraki sayfa",
   "Clear {filter}": "{filter} temizle",
   "{label}: {value}": "{label}: {value}",
-  "Right {key}": "Sağ {key}"
+  "Right {key}": "Sağ {key}",
+  "Summary instructions": "Özet talimatları",
+  "How you want summaries written. Used for new summaries and when you write them again.": "Özetlerin nasıl yazılmasını istediğiniz. Yeni özetlerde ve onları yeniden yazdığınızda kullanılır.",
+  "Like: more detail, a section for each topic, next steps with context": "Örneğin: daha fazla ayrıntı, her konu için bir bölüm, bağlamıyla birlikte sonraki adımlar"
 }

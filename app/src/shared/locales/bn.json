@@ -1020,5 +1020,8 @@
   "Next page": "পরের পৃষ্ঠা",
   "Clear {filter}": "{filter} মুছুন",
   "{label}: {value}": "{label}: {value}",
-  "Right {key}": "ডান {key}"
+  "Right {key}": "ডান {key}",
+  "Summary instructions": "সারাংশের নির্দেশনা",
+  "How you want summaries written. Used for new summaries and when you write them again.": "সারাংশ কীভাবে লেখা হবে তা জানান। নতুন সারাংশে এবং আবার লেখার সময় ব্যবহৃত হয়।",
+  "Like: more detail, a section for each topic, next steps with context": "যেমন: আরও বিস্তারিত, প্রতিটি বিষয়ের জন্য একটি অংশ, প্রসঙ্গসহ পরবর্তী পদক্ষেপ"
 }

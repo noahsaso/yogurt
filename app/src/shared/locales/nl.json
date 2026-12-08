@@ -1044,5 +1044,8 @@
   "Next page": "Volgende pagina",
   "Clear {filter}": "{filter} wissen",
   "{label}: {value}": "{label}: {value}",
-  "Right {key}": "Rechter {key}"
+  "Right {key}": "Rechter {key}",
+  "Summary instructions": "Instructies voor samenvattingen",
+  "How you want summaries written. Used for new summaries and when you write them again.": "Hoe je samenvattingen geschreven wilt hebben. Gebruikt voor nieuwe samenvattingen en wanneer je ze opnieuw schrijft.",
+  "Like: more detail, a section for each topic, next steps with context": "Bijvoorbeeld: meer detail, een sectie per onderwerp, volgende stappen met context"
 }

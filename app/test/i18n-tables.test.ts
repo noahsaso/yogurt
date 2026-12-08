@@ -299,6 +299,17 @@ it('translates the summary language setting in every locale', () => {
   }
 })
 
+it('translates the summary instructions setting in every locale', () => {
+  for (const key of ['Summary instructions', 'How you want summaries written. Used for new summaries and when you write them again.', 'Like: more detail, a section for each topic, next steps with context']) {
+    expect(keys).toContain(key)
+    for (const { id } of LOCALES) {
+      expect(load(id)[key]).toBeTypeOf('string')
+      expect(load(id)[key]).not.toBe('')
+      if (id !== 'en') expect(load(id)[key]).not.toBe(key)
+    }
+  }
+})
+
 it('translates the ungrouped people heading in every locale', () => {
   expect(keys).toContain('Other people')
   for (const { id } of LOCALES) {

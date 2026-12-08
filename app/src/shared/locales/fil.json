@@ -1035,5 +1035,8 @@
   "Next page": "Susunod na pahina",
   "Clear {filter}": "I-clear ang {filter}",
   "{label}: {value}": "{label}: {value}",
-  "Right {key}": "Kanang {key}"
+  "Right {key}": "Kanang {key}",
+  "Summary instructions": "Mga tagubilin sa buod",
+  "How you want summaries written. Used for new summaries and when you write them again.": "Kung paano mo gustong isulat ang mga buod. Ginagamit sa mga bagong buod at kapag isinulat mo ulit ang mga ito.",
+  "Like: more detail, a section for each topic, next steps with context": "Halimbawa: mas detalyado, isang seksyon sa bawat paksa, mga susunod na hakbang na may konteksto"
 }

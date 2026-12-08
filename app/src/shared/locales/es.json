@@ -1059,5 +1059,8 @@
   "Next page": "Página siguiente",
   "Clear {filter}": "Borrar {filter}",
   "{label}: {value}": "{label}: {value}",
-  "Right {key}": "{key} derecho"
+  "Right {key}": "{key} derecho",
+  "Summary instructions": "Instrucciones para los resúmenes",
+  "How you want summaries written. Used for new summaries and when you write them again.": "Cómo quieres que se escriban los resúmenes. Se usan en los resúmenes nuevos y cuando los vuelves a escribir.",
+  "Like: more detail, a section for each topic, next steps with context": "Por ejemplo: más detalle, una sección por tema, próximos pasos con contexto"
 }

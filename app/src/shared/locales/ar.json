@@ -1099,5 +1099,8 @@
   "Next page": "الصفحة التالية",
   "Clear {filter}": "مسح {filter}",
   "{label}: {value}": "{label}: {value}",
-  "Right {key}": "{key} الأيمن"
+  "Right {key}": "{key} الأيمن",
+  "Summary instructions": "تعليمات الملخص",
+  "How you want summaries written. Used for new summaries and when you write them again.": "كيف تريد أن تُكتب الملخصات. تُستخدم للملخصات الجديدة وعند إعادة كتابتها.",
+  "Like: more detail, a section for each topic, next steps with context": "مثل: تفاصيل أكثر، قسم لكل موضوع، خطوات تالية مع سياقها"
 }

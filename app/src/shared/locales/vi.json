@@ -987,5 +987,8 @@
   "Next page": "Trang sau",
   "Clear {filter}": "Xóa {filter}",
   "{label}: {value}": "{label}: {value}",
-  "Right {key}": "{key} phải"
+  "Right {key}": "{key} phải",
+  "Summary instructions": "Hướng dẫn tóm tắt",
+  "How you want summaries written. Used for new summaries and when you write them again.": "Cách bạn muốn bản tóm tắt được viết. Dùng cho bản tóm tắt mới và khi bạn viết lại.",
+  "Like: more detail, a section for each topic, next steps with context": "Ví dụ: chi tiết hơn, mỗi chủ đề một mục, các bước tiếp theo kèm bối cảnh"
 }

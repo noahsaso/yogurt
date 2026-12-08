@@ -987,5 +987,8 @@
   "Next page": "次のページ",
   "Clear {filter}": "{filter}をクリア",
   "{label}: {value}": "{label}：{value}",
-  "Right {key}": "右{key}"
+  "Right {key}": "右{key}",
+  "Summary instructions": "要約の指示",
+  "How you want summaries written. Used for new summaries and when you write them again.": "要約の書き方を指定します。新しい要約と、書き直すときに使われます。",
+  "Like: more detail, a section for each topic, next steps with context": "例：より詳しく、トピックごとにセクションを分ける、次のステップに背景を添える"
 }

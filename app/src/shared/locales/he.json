@@ -1056,5 +1056,8 @@
   "Next page": "העמוד הבא",
   "Clear {filter}": "ניקוי {filter}",
   "{label}: {value}": "{label}: {value}",
-  "Right {key}": "{key} ימני"
+  "Right {key}": "{key} ימני",
+  "Summary instructions": "הנחיות לסיכום",
+  "How you want summaries written. Used for new summaries and when you write them again.": "איך תרצו שהסיכומים ייכתבו. בשימוש בסיכומים חדשים ובכתיבתם מחדש.",
+  "Like: more detail, a section for each topic, next steps with context": "למשל: יותר פירוט, סעיף לכל נושא, צעדים הבאים עם הקשר"
 }

@@ -987,5 +987,8 @@
   "Next page": "หน้าถัดไป",
   "Clear {filter}": "ล้าง{filter}",
   "{label}: {value}": "{label}: {value}",
-  "Right {key}": "{key} ขวา"
+  "Right {key}": "{key} ขวา",
+  "Summary instructions": "คำแนะนำสำหรับสรุป",
+  "How you want summaries written. Used for new summaries and when you write them again.": "คุณต้องการให้เขียนสรุปอย่างไร ใช้กับสรุปใหม่และเมื่อคุณเขียนใหม่อีกครั้ง",
+  "Like: more detail, a section for each topic, next steps with context": "เช่น: รายละเอียดมากขึ้น หนึ่งหัวข้อย่อยต่อหนึ่งเรื่อง ขั้นตอนถัดไปพร้อมบริบท"
 }

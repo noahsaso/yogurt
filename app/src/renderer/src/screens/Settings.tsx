@@ -15,6 +15,7 @@ import type { RecordingIndicator, AppVisibility, CalendarStatus, AutoExportState
 import { notesDownloadText, notesUpgradeSize } from '../notesSetup'
 import { PermissionRow } from '../components/PermissionRow'
 import { LOCALES, t } from '../../../shared/i18n'
+import { SUMMARY_INSTRUCTIONS_MAX } from '../../../shared/summaryInstructions'
 import { onMac, osWords } from '../keys'
 import { applyLanguage } from '../i18n'
 import { flushOpenNotes } from '../noteAutosave'
@@ -339,6 +340,7 @@ export function Settings({ revision = 0, indexing = false, focus, shortcuts }: {
           </div>
           <h2 className="settings-section-heading">{t('Summary')}</h2>
           <div className="settings-group">
+            <SummaryInstructions />
             <div className="settings-row">
               <div className="settings-row-copy">
                 <label htmlFor="recording-credit" className="settings-label">{t('Add “{credit}”', { credit: t('Recorded with {app}', { app: 'Yogurt' }) })}</label>
@@ -486,6 +488,32 @@ function AppLanguage({ language, systemLocale, onChange }: { language: string; s
       <ChevronDown size={14} aria-hidden="true" />
       </span>
     </div>
+  )
+}
+
+/** How the person wants every summary written: free text the notes model follows, saved when the field is left. */
+function SummaryInstructions() {
+  const [saved, setSaved] = useState<string>()
+  const [text, setText] = useState('')
+  useEffect(() => { void window.yogurt.settings.get().then((s) => { setSaved(s.summaryInstructions); setText(s.summaryInstructions) }) }, [])
+  const save = async () => {
+    if (saved === undefined || text === saved) return
+    // what main kept (trimmed, within the limit) is what the field shows
+    const kept = await window.yogurt.settings.setSummaryInstructions(text)
+    if (kept === undefined) return
+    setSaved(kept); setText(kept)
+  }
+  return (
+    <LoadingContent pending={saved === undefined}><div className="settings-row">
+      <div className="settings-row-copy">
+        <label htmlFor="settings-summary-instructions" className="settings-label">{t('Summary instructions')}</label>
+        <p id="settings-summary-instructions-description" className="settings-description">{t('How you want summaries written. Used for new summaries and when you write them again.')}</p>
+        <textarea id="settings-summary-instructions" data-testid="settings-summary-instructions" aria-describedby="settings-summary-instructions-description"
+          rows={4} maxLength={SUMMARY_INSTRUCTIONS_MAX} spellCheck disabled={saved === undefined} value={text}
+          placeholder={t('Like: more detail, a section for each topic, next steps with context')}
+          onChange={(e) => setText(e.target.value)} onBlur={() => void save()} className="settings-instructions-field" />
+      </div>
+    </div></LoadingContent>
   )
 }
 

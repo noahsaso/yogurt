@@ -987,5 +987,8 @@
   "Next page": "Halaman berikutnya",
   "Clear {filter}": "Hapus {filter}",
   "{label}: {value}": "{label}: {value}",
-  "Right {key}": "{key} kanan"
+  "Right {key}": "{key} kanan",
+  "Summary instructions": "Instruksi ringkasan",
+  "How you want summaries written. Used for new summaries and when you write them again.": "Cara ringkasan ditulis sesuai keinginan Anda. Digunakan untuk ringkasan baru dan saat Anda menulisnya ulang.",
+  "Like: more detail, a section for each topic, next steps with context": "Misalnya: lebih detail, satu bagian untuk tiap topik, langkah berikutnya beserta konteksnya"
 }

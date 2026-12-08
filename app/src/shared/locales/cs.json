@@ -1085,5 +1085,8 @@
   "Next page": "Další stránka",
   "Clear {filter}": "Vymazat {filter}",
   "{label}: {value}": "{label}: {value}",
-  "Right {key}": "Pravý {key}"
+  "Right {key}": "Pravý {key}",
+  "Summary instructions": "Pokyny pro shrnutí",
+  "How you want summaries written. Used for new summaries and when you write them again.": "Jak chcete shrnutí psát. Použije se pro nová shrnutí a při jejich přepsání.",
+  "Like: more detail, a section for each topic, next steps with context": "Například: více podrobností, oddíl pro každé téma, další kroky s kontextem"
 }
