@@ -87,15 +87,30 @@ describe('createExternalModel', () => {
     const llm = (await createExternalModel({ url: () => s.url }).connect())!
     expect(await llm.chat('Write.', () => {})).toBe('<b>bold</b>')
   })
-  it('leaves thinking to the model and its server: only standard fields are sent, with room to think on top of the answer', async () => {
+  it('lets the model think, within a limit, with room for it on top of the answer', async () => {
     const s = await llamaServer(stream(delta({ reasoning_content: 'thinking' }), delta({ content: 'ok' })))
     const llm = (await createExternalModel({ url: () => s.url }).connect())!
     // that room is kept free of transcript too
     expect(llm.contextSize).toBe(65536 - 4096)
     expect(await llm.chat('Write.', () => {}, { maxTokens: 50 })).toBe('ok')
     const sent = JSON.parse(s.seen.find((r) => r.path === '/v1/chat/completions')!.body)
-    expect(Object.keys(sent).sort()).toEqual(['max_tokens', 'messages', 'model', 'stream'])
+    expect(Object.keys(sent).sort()).toEqual(['max_tokens', 'messages', 'model', 'stream', 'thinking_budget_tokens'])
     expect(sent.max_tokens).toBe(50 + 4096)
+    // thinking is limited to less than that room, so a long meeting never ends as all thought and no notes
+    expect(sent.thinking_budget_tokens).toBe(2048)
+  })
+  it('asks again with only the standard fields when a server refuses the thinking limit', async () => {
+    let asked = 0
+    const s = await llamaServer((_req, res, body) => {
+      asked++
+      if ('thinking_budget_tokens' in JSON.parse(body)) { res.writeHead(400).end('{"error":"unknown field"}'); return }
+      res.writeHead(200, { 'content-type': 'text/event-stream' }); res.end(delta({ content: 'ok' }) + 'data: [DONE]\n\n')
+    })
+    const llm = (await createExternalModel({ url: () => s.url }).connect())!
+    expect(await llm.chat('Write.', () => {}, { maxTokens: 50 })).toBe('ok')
+    expect(await llm.chat('Again.', () => {})).toBe('ok')
+    // the second answer did not need a refusal first
+    expect(asked).toBe(3)
   })
   it.each([
     ['only thoughts', [delta({ reasoning_content: 'thinking, thinking' })]],
