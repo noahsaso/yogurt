@@ -18,11 +18,16 @@ export const modelLabel = (id: string): string => (id.split(/[\\/]/).pop() ?? ''
 const estimate = (text: string) => Math.ceil(Buffer.byteLength(text, 'utf8') / 3)
 const TOKENIZE_AT_ONCE = 8
 /**
- * Whether the model thinks before it answers is its server's business (a llama-server's --reasoning flags): asking it
- * not to breaks some models' templates. So every answer gets this many tokens on top to think in, the context counts
+ * Whether the model thinks before it answers is its server's business (a llama-server's --reasoning flags). So every answer gets this many tokens on top to think in, the context counts
  * as that much smaller, and the thoughts themselves are never shown or kept.
  */
 const THINKING_ROOM = 4096
+/**
+ * And it is asked to think no longer than this (a llama-server's thinking_budget_tokens): left alone, a model reading
+ * a long meeting can spend the whole room and more on thoughts and write no notes. A limit of none at all is not
+ * asked for: that breaks some models' templates.
+ */
+const THINKING_BUDGET = 2048
 /** a server that says nothing for this long has stopped: a slow model reading a long meeting takes minutes, not this */
 const STALL_MS = 10 * 60_000
 const TOKENIZE_STALL_MS = 15_000
@@ -97,6 +102,7 @@ export function createExternalModel(o: { /** the saved address ('' when none) */
         }
         return estimate(text)
       }
+      let standardOnly = false
       return {
         name: modelLabel(id), external: true, contextSize,
         async count(texts) {
@@ -118,8 +124,11 @@ export function createExternalModel(o: { /** the saved address ('' when none) */
             throw stalled.signal.aborted ? new Error('the summary model server went quiet') : e
           }
           try {
-            const r = await get(`${base}/v1/chat/completions`, { method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.any([stalled.signal, ...(signal ? [signal] : [])]),
-              body: JSON.stringify({ model: id, messages, stream: true, ...(opts?.maxTokens ? { max_tokens: opts.maxTokens + THINKING_ROOM } : {}), ...(opts?.temperature !== undefined ? { temperature: opts.temperature } : {}) }) }).catch(wrap)
+            const ask = (limit: boolean) => get(`${base}/v1/chat/completions`, { method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.any([stalled.signal, ...(signal ? [signal] : [])]),
+              body: JSON.stringify({ model: id, messages, stream: true, ...(limit ? { thinking_budget_tokens: THINKING_BUDGET } : {}), ...(opts?.maxTokens ? { max_tokens: opts.maxTokens + THINKING_ROOM } : {}), ...(opts?.temperature !== undefined ? { temperature: opts.temperature } : {}) }) }).catch(wrap)
+            let r = await ask(!standardOnly)
+            // a server that refuses the one field of ours that is not standard gets only the standard ones from then on
+            if (r.status === 400 && !standardOnly) { standardOnly = true; await r.body?.cancel().catch(() => {}); r = await ask(false) }
             if (!r.ok || !r.body) throw new Error(`the summary model server answered ${r.status}`)
             /** the answer as the server sent it, and what of it was passed on (always the start of the answer as it is known so far) */
             let raw = '', shown = ''
