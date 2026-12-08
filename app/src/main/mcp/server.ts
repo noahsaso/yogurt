@@ -26,7 +26,7 @@ export type McpApp = {
   ask(question: string, chips: ContextChip[]): Promise<{ unavailable: 'model' | 'recording' } | { answer: string; sources: LibrarySource[]; stopped?: true }>
   comingUp(): Promise<{ status: CalendarStatus; events: CalEvent[] }>
   calendarDay(at: number): Promise<{ status: CalendarStatus; events: CalEvent[] }>
-  settings(): { myName: string; locale: string; spoken: Spoken; summaryLanguage: string; jargon: string[]; stopWhenCallEnds: boolean; keepRecordings: boolean; liveTranscript: boolean; transcriptionTiming: import('../../shared/types').TranscriptionTiming; summaryTiming: import('../../shared/types').SummaryTiming }
+  settings(): { myName: string; locale: string; spoken: Spoken; summaryLanguage: string; summaryInstructions: string; jargon: string[]; stopWhenCallEnds: boolean; keepRecordings: boolean; liveTranscript: boolean; transcriptionTiming: import('../../shared/types').TranscriptionTiming; summaryTiming: import('../../shared/types').SummaryTiming }
   /** the windows hear that meetings or folders changed */
   changed(what: 'meetings' | 'folders'): void
   /** a meeting came in from another app: shown, searched and read for Ask like one recorded here */
@@ -101,7 +101,7 @@ const readTools = (platform: string): Tool[] => [
     inputSchema: { type: 'object', properties: { date: { type: 'string', description: 'The day, like 2026-11-03' } }, required: ['date'] } },
   { name: 'list_trash', description: 'Meetings in the Trash: id, title, start and when they were moved there. They are deleted for good 30 days after. restore_meeting brings one back.',
     inputSchema: { type: 'object', properties: {} } },
-  { name: 'get_settings', description: "Yogurt's settings that shape notes: the person's name, the interface language, the language spoken in meetings, the language summaries are written in, custom words spelled right in transcripts, when transcription and summaries run, whether recording stops when a call ends, and whether audio is kept.",
+  { name: 'get_settings', description: "Yogurt's settings that shape notes: the person's name, the interface language, the language spoken in meetings, the language summaries are written in, the person's standing instructions for how summaries are written, custom words spelled right in transcripts, when transcription and summaries run, whether recording stops when a call ends, and whether audio is kept.",
     inputSchema: { type: 'object', properties: {} } },
   { name: 'export_meeting', description: "A meeting as one Markdown document, exactly as Yogurt's Export Markdown saves it: title, date, people, the notes, and the transcript. side \"summary\" (default) uses Yogurt's summary, \"my_notes\" the person's own notes.",
     inputSchema: { type: 'object', properties: { id: idArg, side: { type: 'string', enum: ['summary', 'my_notes'] } }, required: ['id'] } },
@@ -257,7 +257,7 @@ export function createMcp(d: McpDeps): Mcp {
       const s = d.app.settings()
       return JSON.stringify({ my_name: s.myName, interface_language: s.locale,
         spoken_language: s.spoken === 'multi' ? 'multi (any language, heard per meeting)' : `${s.spoken} (${spokenLanguageName(s.spoken, 'en')} only)`,
-        summary_language: s.summaryLanguage || "each meeting's own language", custom_words: s.jargon,
+        summary_language: s.summaryLanguage || "each meeting's own language", summary_instructions: s.summaryInstructions, custom_words: s.jargon,
         stop_recording_when_call_ends: s.stopWhenCallEnds, keep_audio_recordings: s.keepRecordings, live_transcript: s.liveTranscript, transcription_timing: s.transcriptionTiming, summary_timing: s.summaryTiming }, null, 2)
     },
     async export_meeting(a) {
