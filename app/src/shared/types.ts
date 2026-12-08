@@ -522,6 +522,8 @@ export type NoteView = {
   step?: 'loading' | 'transcribing'
   /** Show the notice for a changed attendee list until this membership is dismissed. */
   peopleChanged: boolean
+  /** the model that wrote the summary (Yogurt's own, or the person's model server); left out when it was not recorded */
+  writtenBy?: string
   /** the notes were just written again (for new people): what they replaced, so an open editor with no edits since takes them */
   rewrittenFrom?: string
   /** My notes were just changed from the iPhone: what they replaced, so an open editor with no edits since takes them */

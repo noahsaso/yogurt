@@ -327,6 +327,8 @@ export class Store {
     }
     // who was at the meeting when its notes were written (a "names" column from voice naming is left as it is, unread)
     if (!(this.db.prepare('PRAGMA table_info(notes)').all() as Row[]).some((r) => r.name === 'written_with')) this.db.exec('ALTER TABLE notes ADD COLUMN written_with TEXT')
+    // which model wrote the summary (Yogurt's own, or the person's model server): not known for summaries from before
+    if (!(this.db.prepare('PRAGMA table_info(notes)').all() as Row[]).some((r) => r.name === 'written_by')) this.db.exec('ALTER TABLE notes ADD COLUMN written_by TEXT')
     const segmentCols = (this.db.prepare('PRAGMA table_info(segments)').all() as Row[]).map((r) => String(r.name))
     if (!segmentCols.includes('hidden')) this.db.exec('ALTER TABLE segments ADD COLUMN hidden INTEGER NOT NULL DEFAULT 0')
     if (!segmentCols.includes('echo_confident')) {
@@ -700,6 +702,14 @@ export class Store {
   }
   setWrittenWith(meetingId: string, people: string) {
     this.db.prepare('UPDATE notes SET written_with = ? WHERE meeting_id = ?').run(people, meetingId)
+  }
+  /** The model that last wrote the enhanced notes (null: not recorded) */
+  writtenBy(meetingId: string): string | null {
+    const r = this.db.prepare('SELECT written_by FROM notes WHERE meeting_id = ?').get(meetingId) as Row | undefined
+    return r?.written_by == null ? null : String(r.written_by)
+  }
+  setWrittenBy(meetingId: string, model: string | null) {
+    this.db.prepare('UPDATE notes SET written_by = ? WHERE meeting_id = ?').run(model, meetingId)
   }
   attendeeNoticeDismissed(meetingId: string, people: string): boolean {
     return !!this.db.prepare('SELECT 1 FROM meetings WHERE id = ? AND dismissed_attendees = ?').get(meetingId, people)

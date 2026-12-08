@@ -21,7 +21,7 @@ const stopsOf = (s: { store: Store; m: Meeting; stopWith: (m: Meeting) => void }
 /** waits for what an assertion needs, up to 5 s: a fixed sleep was too short on a slow Windows runner */
 const until = (check: () => void) => vi.waitFor(check, { timeout: 5000, interval: 10 })
 
-function setup(o: { source?: string; summaryLanguage?: () => string; summaryInstructions?: () => string; me?: string; named?: () => Promise<void>; namesWaitMs?: number; voiced?: (id: string) => Promise<void>; reply?: string | ((prompt: string) => string); during?: () => void; load?: Promise<void>; title?: string; recording?: () => boolean; smallMac?: boolean; showLoading?: boolean } = {}) {
+function setup(o: { source?: string; summaryLanguage?: () => string; summaryInstructions?: () => string; external?: { connect(signal?: AbortSignal): Promise<Llm | undefined> }; modelName?: () => string | undefined; me?: string; named?: () => Promise<void>; namesWaitMs?: number; voiced?: (id: string) => Promise<void>; reply?: string | ((prompt: string) => string); during?: () => void; load?: Promise<void>; title?: string; recording?: () => boolean; smallMac?: boolean; showLoading?: boolean } = {}) {
   const d = mkdtempSync(join(tmpdir(), 'yogurt-notes-'))
   dirs.push(d)
   const store = openStore(join(d, 'yogurt.db'))
@@ -36,17 +36,19 @@ function setup(o: { source?: string; summaryLanguage?: () => string; summaryInst
   const prompts: string[] = []
   const changed: string[] = []
   const signals: AbortSignal[] = []
+  /** how often Yogurt's own model was asked for */
+  const builtIn = { asked: 0 }
   const llm: Llm = {
     contextSize: 32_000, count: async (xs) => xs.map((x) => x.length),
     chat: async (prompt, onToken) => { prompts.push(prompt); o.during?.(); const r = typeof o.reply === 'function' ? o.reply(prompt) : o.reply ?? '## Plan\n- We ship Tuesday\n## Next steps\n- **Ann:** Send it.'; onToken(r); return r },
   }
   const queue = createQueue({ recording: o.recording ?? (() => false), smallMac: o.smallMac ?? false })
   const notes = hookNotes({
-    store, queue, model: { llm: async (signal) => { if (signal) signals.push(signal); await o.load; return llm }, needsLoad: () => true }, showLoading: o.showLoading,
-    transcribed: () => transcript, named: o.named, namesWaitMs: o.namesWaitMs, voiced: o.voiced, language: () => 'spanish', summaryLanguage: o.summaryLanguage, summaryInstructions: o.summaryInstructions,
+    store, queue, model: { llm: async (signal) => { builtIn.asked++; if (signal) signals.push(signal); await o.load; return llm }, needsLoad: () => true }, showLoading: o.showLoading,
+    transcribed: () => transcript, named: o.named, namesWaitMs: o.namesWaitMs, voiced: o.voiced, language: () => 'spanish', summaryLanguage: o.summaryLanguage, summaryInstructions: o.summaryInstructions, external: o.external, modelName: o.modelName,
     onStop: (fn) => stops.push(fn), send: (v) => sent.push(v), changed: (id) => changed.push(id), peopleRewriteMs: 30, me: () => o.me ?? '',
   })
-  return { store, m, notes, sent, prompts, changed, queue, llm, signals, stop: () => stops.forEach((f) => f(m)), stopWith: (now: Meeting) => stops.forEach((f) => f(now)), transcribed }
+  return { store, m, notes, sent, prompts, changed, queue, llm, signals, builtIn, stop: () => stops.forEach((f) => f(m)), stopWith: (now: Meeting) => stops.forEach((f) => f(now)), transcribed }
 }
 
 describe('hookNotes', () => {
@@ -811,4 +813,65 @@ it('reads the saved summary instructions for each new write', async () => {
   instructions = ''
   await s.notes.writeAgain(s.m.id)
   expect(s.prompts.at(-1)).not.toContain('<instructions>')
+})
+
+describe('a model server for summaries', () => {
+  const server = (chat: Llm['chat']) => {
+    const prompts: string[] = []
+    const llm: Llm = { name: 'Inkling-2-Mini-IQ4_NL', external: true, contextSize: 65_536, count: async (xs) => xs.map((x) => x.length),
+      chat: async (prompt, onToken, o) => { prompts.push(prompt); return chat(prompt, onToken, o) } }
+    return { llm, prompts }
+  }
+  const NOTES = '## Launch\n- We ship Tuesday\n## Next steps\n- **Ann:** Send it.'
+
+  it('writes the summary and its title when it answers, and the note says which model wrote it', async () => {
+    const ext = server(async (prompt, onToken) => { const r = prompt.startsWith('Now give this meeting a title') ? 'Launch plan' : NOTES; onToken(r); return r })
+    const s = setup({ external: { connect: async () => ext.llm }, modelName: () => 'Gemma 4 26B', title: 'New meeting' })
+    s.store.updateMeeting(s.m.id, { titleSource: 'generic' })
+    s.stop(); s.transcribed(); await s.notes.written(s.m.id)
+    expect(s.store.notes(s.m.id).enhanced).toContain('## Launch')
+    expect(s.notes.view(s.m.id).writtenBy).toBe('Inkling-2-Mini-IQ4_NL')
+    await until(() => expect(s.store.meeting(s.m.id)?.title).toBe('Launch plan'))
+    expect(ext.prompts).toHaveLength(2)
+    expect(s.prompts).toEqual([])
+    expect(s.builtIn.asked).toBe(0)
+  })
+  it("is written by Yogurt's own model when the server does not answer", async () => {
+    const s = setup({ external: { connect: async () => undefined }, modelName: () => 'Gemma 4 26B' })
+    s.stop(); s.transcribed(); await s.notes.written(s.m.id)
+    expect(s.prompts.length).toBeGreaterThan(0)
+    expect(s.notes.view(s.m.id)).toMatchObject({ status: 'done', writtenBy: 'Gemma 4 26B' })
+  })
+  it("is written again by Yogurt's own model when the server fails halfway, with nothing of the half kept", async () => {
+    const ext = server(async (_prompt, onToken) => { onToken('## Half a'); throw new Error('terminated') })
+    const s = setup({ external: { connect: async () => ext.llm }, modelName: () => 'Gemma 4 26B' })
+    s.stop(); s.transcribed(); await s.notes.written(s.m.id)
+    expect(s.store.notes(s.m.id).enhanced).toContain('## Plan')
+    expect(s.store.notes(s.m.id).enhanced).not.toContain('Half')
+    expect(s.notes.view(s.m.id)).toMatchObject({ status: 'done', writtenBy: 'Gemma 4 26B' })
+    expect(s.builtIn.asked).toBe(1)
+    // the half-written draft left the screen before the other model started
+    const half = s.sent.findIndex((v) => v.draft.includes('Half'))
+    if (half !== -1) expect(s.sent.slice(half + 1).some((v) => v.status === 'writing' && v.draft === '')).toBe(true)
+    expect(s.sent.at(-1)?.draft).toBe('')
+  })
+  it("never turns to Yogurt's own model when the write was cancelled", async () => {
+    let s!: ReturnType<typeof setup>
+    let stopped!: Promise<unknown>
+    const ext = server(async (_prompt, onToken) => { onToken('## Half'); stopped = s.notes.stop(s.m.id); throw Object.assign(new Error('aborted'), { name: 'AbortError' }) })
+    s = setup({ external: { connect: async () => ext.llm }, modelName: () => 'Gemma 4 26B' })
+    s.stop(); s.transcribed(); await s.notes.written(s.m.id)
+    await stopped; await wait()
+    expect(s.builtIn.asked).toBe(0)
+    expect(s.store.notes(s.m.id).enhanced).toBeNull()
+    expect(s.notes.view(s.m.id).writtenBy).toBeUndefined()
+  })
+  it('with no server set up, the note still says which model wrote it', async () => {
+    const s = setup({ modelName: () => 'Gemma 4 26B' })
+    s.stop(); s.transcribed(); await s.notes.written(s.m.id)
+    expect(s.notes.view(s.m.id).writtenBy).toBe('Gemma 4 26B')
+    const plain = setup()
+    plain.stop(); plain.transcribed(); await plain.notes.written(plain.m.id)
+    expect(plain.notes.view(plain.m.id).writtenBy).toBeUndefined()
+  })
 })
