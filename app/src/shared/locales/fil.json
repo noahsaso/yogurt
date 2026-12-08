@@ -1048,5 +1048,7 @@
   "Start command": "Command sa pagsisimula",
   "Stop command": "Command sa pagpapahinto",
   "Optional. Yogurt runs the start command when a summary needs the server and it is not running, and the stop command once the summaries are written.": "Opsyonal. Pinapatakbo ng Yogurt ang command sa pagsisimula kapag kailangan ng buod ang server at hindi ito tumatakbo, at ang command sa pagpapahinto kapag naisulat na ang mga buod.",
-  "Not running. Yogurt starts it when a summary is written.": "Hindi tumatakbo. Sinisimulan ito ng Yogurt kapag may isinusulat na buod."
+  "Not running. Yogurt starts it when a summary is written.": "Hindi tumatakbo. Sinisimulan ito ng Yogurt kapag may isinusulat na buod.",
+  "Other names in calls": "Iba pang pangalan sa mga tawag",
+  "Names call apps show for you, separated by commas. Yogurt adds one when your microphone shows it is you, and never gives these names to someone else.": "Mga pangalang ipinapakita ng mga call app para sa iyo, pinaghihiwalay ng kuwit. Nagdaragdag ang Yogurt ng isa kapag ipinapakita ng mikropono mo na ikaw iyon, at hindi kailanman ibinibigay ang mga pangalang ito sa iba."
 }

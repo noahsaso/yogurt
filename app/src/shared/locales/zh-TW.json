@@ -1000,5 +1000,7 @@
   "Start command": "啟動指令",
   "Stop command": "停止指令",
   "Optional. Yogurt runs the start command when a summary needs the server and it is not running, and the stop command once the summaries are written.": "選用。當摘要需要該伺服器而它未執行時,Yogurt 會執行啟動指令;摘要寫完後執行停止指令。",
-  "Not running. Yogurt starts it when a summary is written.": "未執行。寫摘要時 Yogurt 會啟動它。"
+  "Not running. Yogurt starts it when a summary is written.": "未執行。寫摘要時 Yogurt 會啟動它。",
+  "Other names in calls": "通話中的其他名稱",
+  "Names call apps show for you, separated by commas. Yogurt adds one when your microphone shows it is you, and never gives these names to someone else.": "通話 App 為你顯示的名稱,以逗號分隔。當麥克風顯示那就是你時,Yogurt 會加入一個名稱,而且絕不會把這些名稱給別人。"
 }

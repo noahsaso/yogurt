@@ -377,3 +377,14 @@ it('translates each active Ask wording in every locale', () => {
 it('removes the retired Ask waiting words from every locale', () => {
   for (const { id } of LOCALES) for (const key of ['Considering…', 'Working through it…']) expect(load(id)[key]).toBeUndefined()
 })
+
+it('translates the names in calls setting in every locale', () => {
+  for (const key of ['Other names in calls', 'Names call apps show for you, separated by commas. Yogurt adds one when your microphone shows it is you, and never gives these names to someone else.']) {
+    expect(keys).toContain(key)
+    for (const { id } of LOCALES) {
+      expect(load(id)[key]).toBeTypeOf('string')
+      expect(load(id)[key]).not.toBe('')
+      if (id !== 'en') expect(load(id)[key]).not.toBe(key)
+    }
+  }
+})

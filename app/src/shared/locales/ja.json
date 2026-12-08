@@ -1000,5 +1000,7 @@
   "Start command": "起動コマンド",
   "Stop command": "停止コマンド",
   "Optional. Yogurt runs the start command when a summary needs the server and it is not running, and the stop command once the summaries are written.": "任意。要約にサーバーが必要で動いていないときに Yogurt が起動コマンドを実行し、要約を書き終えたら停止コマンドを実行します。",
-  "Not running. Yogurt starts it when a summary is written.": "動いていません。要約を書くときに Yogurt が起動します。"
+  "Not running. Yogurt starts it when a summary is written.": "動いていません。要約を書くときに Yogurt が起動します。",
+  "Other names in calls": "通話でのほかの名前",
+  "Names call apps show for you, separated by commas. Yogurt adds one when your microphone shows it is you, and never gives these names to someone else.": "通話アプリであなたに表示される名前をカンマで区切って入力します。マイクからあなただとわかったとき、Yogurt が名前を追加します。これらの名前がほかの人に付くことはありません。"
 }

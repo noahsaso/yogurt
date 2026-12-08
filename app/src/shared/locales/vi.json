@@ -1000,5 +1000,7 @@
   "Start command": "Lệnh khởi động",
   "Stop command": "Lệnh dừng",
   "Optional. Yogurt runs the start command when a summary needs the server and it is not running, and the stop command once the summaries are written.": "Không bắt buộc. Yogurt chạy lệnh khởi động khi bản tóm tắt cần máy chủ mà máy chủ chưa chạy, và chạy lệnh dừng sau khi các bản tóm tắt đã được viết xong.",
-  "Not running. Yogurt starts it when a summary is written.": "Chưa chạy. Yogurt sẽ khởi động khi viết bản tóm tắt."
+  "Not running. Yogurt starts it when a summary is written.": "Chưa chạy. Yogurt sẽ khởi động khi viết bản tóm tắt.",
+  "Other names in calls": "Tên khác trong cuộc gọi",
+  "Names call apps show for you, separated by commas. Yogurt adds one when your microphone shows it is you, and never gives these names to someone else.": "Những tên mà ứng dụng gọi hiển thị cho bạn, cách nhau bằng dấu phẩy. Yogurt thêm một tên khi micrô cho thấy đó là bạn, và không bao giờ gán các tên này cho người khác."
 }

@@ -1000,5 +1000,7 @@
   "Start command": "시작 명령",
   "Stop command": "중지 명령",
   "Optional. Yogurt runs the start command when a summary needs the server and it is not running, and the stop command once the summaries are written.": "선택 사항입니다. 요약에 서버가 필요한데 실행 중이 아니면 Yogurt가 시작 명령을 실행하고, 요약 작성이 끝나면 중지 명령을 실행합니다.",
-  "Not running. Yogurt starts it when a summary is written.": "실행 중이 아닙니다. 요약을 작성할 때 Yogurt가 시작합니다."
+  "Not running. Yogurt starts it when a summary is written.": "실행 중이 아닙니다. 요약을 작성할 때 Yogurt가 시작합니다.",
+  "Other names in calls": "통화에서 쓰는 다른 이름",
+  "Names call apps show for you, separated by commas. Yogurt adds one when your microphone shows it is you, and never gives these names to someone else.": "통화 앱에 표시되는 내 이름을 쉼표로 구분해 적습니다. 마이크로 본인임이 확인되면 Yogurt가 이름을 추가하며, 이 이름들을 다른 사람에게 붙이지 않습니다."
 }

@@ -1033,5 +1033,7 @@
   "Start command": "Başlatma komutu",
   "Stop command": "Durdurma komutu",
   "Optional. Yogurt runs the start command when a summary needs the server and it is not running, and the stop command once the summaries are written.": "İsteğe bağlı. Yogurt, bir özet sunucuya ihtiyaç duyduğunda ve sunucu çalışmıyorsa başlatma komutunu, özetler yazıldıktan sonra da durdurma komutunu çalıştırır.",
-  "Not running. Yogurt starts it when a summary is written.": "Çalışmıyor. Yogurt, özet yazılırken onu başlatır."
+  "Not running. Yogurt starts it when a summary is written.": "Çalışmıyor. Yogurt, özet yazılırken onu başlatır.",
+  "Other names in calls": "Aramalardaki diğer adlar",
+  "Names call apps show for you, separated by commas. Yogurt adds one when your microphone shows it is you, and never gives these names to someone else.": "Arama uygulamalarının sizin için gösterdiği adlar, virgülle ayrılmış olarak. Yogurt, mikrofonunuz o kişinin siz olduğunu gösterdiğinde bir ad ekler ve bu adları asla başkasına vermez."
 }

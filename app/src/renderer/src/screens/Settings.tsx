@@ -97,6 +97,8 @@ export function Settings({ revision = 0, indexing = false, focus, shortcuts }: {
   // The deep link takes focus after the loading mask lifts and scroll restoration finishes.
   const [storageReady, setStorageReady] = useState(false)
   const [name, setName] = useState('')
+  /** the other names call apps show for them, as typed: commas apart */
+  const [callNames, setCallNames] = useState('')
   const scrollKey = 'settings/' + (focus ?? 'general')
   const scroll = useScrollMemory<HTMLDivElement>(scrollKey, !!prefs && !!perms)
   useLayoutEffect(() => { if (scroll.current && rememberedScroll(scrollKey) === undefined) scroll.current.scrollTop = 0 }, [scrollKey])
@@ -108,7 +110,7 @@ export function Settings({ revision = 0, indexing = false, focus, shortcuts }: {
   useEffect(() => window.yogurt.calendar.onChange(reload), [reload])
   useEffect(() => {
     reload()
-    void window.yogurt.settings.get().then((p) => { setPrefs(p); setName(p.myName) })
+    void window.yogurt.settings.get().then((p) => { setPrefs(p); setName(p.myName); setCallNames(p.callNames.join(', ')) })
     // back from System Settings: show what changed there
     window.addEventListener('focus', reload)
     return () => window.removeEventListener('focus', reload)
@@ -117,13 +119,21 @@ export function Settings({ revision = 0, indexing = false, focus, shortcuts }: {
     setPrefs(p => p && { ...p, notchAvailable: available })
   }), [])
   const refreshGeneral = useCallback(() => {
-    void window.yogurt.settings.get().then(p => { setPrefs(p); setName(p.myName) })
+    void window.yogurt.settings.get().then(p => { setPrefs(p); setName(p.myName); setCallNames(p.callNames.join(', ')) })
   }, [])
   const general = useSettingSave('settings-save-retry', refreshGeneral)
   const theme = (v: Theme) => general.save(async () => {
     await window.yogurt.settings.setTheme(v)
     setPrefs(p => p && { ...p, theme: v })
   }, 'settings-theme-retry')
+  const saveCallNames = () => {
+    if (!prefs || callNames.trim() === prefs.callNames.join(', ')) return
+    return general.save(async () => {
+      const kept = await window.yogurt.settings.setCallNames(callNames)
+      if (!kept) return
+      setCallNames(kept.join(', ')); setPrefs(p => p && { ...p, callNames: kept })
+    }, 'settings-name-retry')
+  }
   /** saved when they leave the field or press Return; blank goes back to the Mac's name */
   const saveName = () => {
     if (!prefs) return
@@ -329,6 +339,15 @@ export function Settings({ revision = 0, indexing = false, focus, shortcuts }: {
               </div>
               <input id="settings-name" data-testid="settings-name" disabled={general.busy('settings-name-retry')} value={name} maxLength={80} autoComplete="name" spellCheck={false}
                 onChange={(e) => setName(e.target.value)} onBlur={saveName} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
+                className="settings-name-field" />
+            </div>
+            <div className="settings-row">
+              <div className="settings-row-copy">
+                <label htmlFor="settings-call-names" className="settings-label">{t('Other names in calls')}</label>
+                <p id="settings-call-names-description" className="settings-description">{t('Names call apps show for you, separated by commas. Yogurt adds one when your microphone shows it is you, and never gives these names to someone else.')}</p>
+              </div>
+              <input id="settings-call-names" data-testid="settings-call-names" aria-describedby="settings-call-names-description" disabled={general.busy('settings-name-retry')} value={callNames} maxLength={400} autoComplete="off" spellCheck={false}
+                onChange={(e) => setCallNames(e.target.value)} onBlur={saveCallNames} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
                 className="settings-name-field" />
             </div>
           </LoadingContent></div>

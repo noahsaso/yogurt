@@ -1,7 +1,8 @@
+import { cleanCallNames } from '../shared/callNames'
 import { isRecordingIndicator, type RecordingIndicator } from '../shared/types'
 import { BrowserWindow, ipcMain, nativeTheme } from 'electron'
 import { BETA_FEATURES, betaOn, isBetaKey, type BetaKey } from '../shared/beta'
-import { meetingRemindersSetting, detectsMeetings, includesRecordingCredit, loadSettings, localeOf, recordingReminderOn, spokenSetting, stopsWhenCallEnds, updateSettings, visibilityOf, summaryLanguageSetting, summaryInstructionsSetting, summaryServerSetting, summaryServerCommands, transcriptionTimingSetting, summaryTimingSetting } from './settings'
+import { callNamesSetting, meetingRemindersSetting, detectsMeetings, includesRecordingCredit, loadSettings, localeOf, recordingReminderOn, spokenSetting, stopsWhenCallEnds, updateSettings, visibilityOf, summaryLanguageSetting, summaryInstructionsSetting, summaryServerSetting, summaryServerCommands, transcriptionTimingSetting, summaryTimingSetting } from './settings'
 import { systemLocale } from './locale'
 import { PERMISSION_KINDS, type PermissionKind, type Permissions } from './permissions'
 import { firstRunPlan, missing, nudge } from '../shared/onboarding'
@@ -97,7 +98,7 @@ export function hookPreferences(d: { file: string; permissions: Permissions; ask
     // what the Mac says, so a change in System Settings shows here
     // locale: every window (main, card, widget) shows the interface language
     // language: the one picked ('' is the Mac's); locale: the one in use; systemLocale: the Mac's, for the picker
-    return { meetingReminders: meetingRemindersSetting(s), detectMeetingsAutomatically: detectsMeetings(s), theme: s.theme ?? 'system', openAtLogin: d.loginOn(s.openAtLogin), showInMenuBar: visible.showInMenuBar, showNextMeeting: s.showNextMeeting !== false, recordingIndicator: visible.recordingIndicator, notchAvailable: os === 'darwin' && !!d.notchAvailable?.(), appVisibility: !visible.showInMenuBar ? 'dock' : visible.showInDock ? 'both' : 'menu-bar', language: isLocale(s.language) ? s.language : '', locale: localeOf(s, systemLocale()), systemLocale: systemLocale(), myName: s.myName?.trim() || d.macName(), macName: d.macName(), stopWhenCallEnds: stopsWhenCallEnds(s), recordingReminder: recordingReminderOn(s), liveTranscript: transcriptionTimingSetting(s) === 'live', transcriptionTiming: transcriptionTimingSetting(s), summaryTiming: summaryTimingSetting(s), includeRecordingCredit: includesRecordingCredit(s), beta: Object.fromEntries(BETA_FEATURES.map((f) => [f.key, betaOn(s, f.key)])) as Record<BetaKey, boolean>, keepRecordings: s.keepRecordings !== false, jargon: cleanJargon(s.jargon), spoken: spokenSetting(s), summaryLanguage: summaryLanguageSetting(s), summaryInstructions: summaryInstructionsSetting(s), summaryServer: summaryServerSetting(s), summaryServerStart: summaryServerCommands(s).start, summaryServerStop: summaryServerCommands(s).stop }
+    return { callNames: callNamesSetting(s), meetingReminders: meetingRemindersSetting(s), detectMeetingsAutomatically: detectsMeetings(s), theme: s.theme ?? 'system', openAtLogin: d.loginOn(s.openAtLogin), showInMenuBar: visible.showInMenuBar, showNextMeeting: s.showNextMeeting !== false, recordingIndicator: visible.recordingIndicator, notchAvailable: os === 'darwin' && !!d.notchAvailable?.(), appVisibility: !visible.showInMenuBar ? 'dock' : visible.showInDock ? 'both' : 'menu-bar', language: isLocale(s.language) ? s.language : '', locale: localeOf(s, systemLocale()), systemLocale: systemLocale(), myName: s.myName?.trim() || d.macName(), macName: d.macName(), stopWhenCallEnds: stopsWhenCallEnds(s), recordingReminder: recordingReminderOn(s), liveTranscript: transcriptionTimingSetting(s) === 'live', transcriptionTiming: transcriptionTimingSetting(s), summaryTiming: summaryTimingSetting(s), includeRecordingCredit: includesRecordingCredit(s), beta: Object.fromEntries(BETA_FEATURES.map((f) => [f.key, betaOn(s, f.key)])) as Record<BetaKey, boolean>, keepRecordings: s.keepRecordings !== false, jargon: cleanJargon(s.jargon), spoken: spokenSetting(s), summaryLanguage: summaryLanguageSetting(s), summaryInstructions: summaryInstructionsSetting(s), summaryServer: summaryServerSetting(s), summaryServerStart: summaryServerCommands(s).start, summaryServerStop: summaryServerCommands(s).stop }
   }
   ipcMain.handle('settings:get', read)
   let reminderChange = 0
@@ -126,6 +127,13 @@ export function hookPreferences(d: { file: string; permissions: Permissions; ask
     if (typeof v !== 'string') return
     const name = v.replace(/\s+/g, ' ').trim().slice(0, 80)
     updateSettings(d.file, { myName: name && name !== d.macName() ? name : undefined })
+  })
+  // other names call apps show for them (never given to the other side); undefined: neither text nor a list
+  ipcMain.handle('settings:call-names', (_e, v: unknown) => {
+    const names = cleanCallNames(v)
+    if (!names) return undefined
+    updateSettings(d.file, { myCallNames: names.length ? names : undefined })
+    return names
   })
   // the interface language, applied at once: main's menus and notices, and every open window ('' is the Mac's)
   ipcMain.handle('settings:language', (_e, v: unknown) => {

@@ -1095,5 +1095,7 @@
   "Start command": "Команда запуска",
   "Stop command": "Команда остановки",
   "Optional. Yogurt runs the start command when a summary needs the server and it is not running, and the stop command once the summaries are written.": "Необязательно. Yogurt выполняет команду запуска, когда для сводки нужен сервер, а он не работает, и команду остановки, когда сводки написаны.",
-  "Not running. Yogurt starts it when a summary is written.": "Не работает. Yogurt запустит его, когда будет писать сводку."
+  "Not running. Yogurt starts it when a summary is written.": "Не работает. Yogurt запустит его, когда будет писать сводку.",
+  "Other names in calls": "Другие имена в звонках",
+  "Names call apps show for you, separated by commas. Yogurt adds one when your microphone shows it is you, and never gives these names to someone else.": "Имена, под которыми вас показывают приложения для звонков, через запятую. Yogurt добавляет имя, когда по микрофону видно, что это вы, и никогда не даёт эти имена кому-то другому."
 }

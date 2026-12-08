@@ -46,6 +46,7 @@ const webexCurrentWindows = (): WatchLine['windows'] => [{ title: 'Webex meeting
 const webexLine = (t: number): WatchLine => ({ t, app: 'Cisco-Systems.Spark', windows: webexWindows() })
 
 function setup(o: { app?: string | null; attendees?: Meeting['attendees']; micPids?: Record<string, number[]>; myNames?: string[] } = {}) {
+  const learned: string[] = []
   const root = mkdtempSync(join(tmpdir(), 'yogurt-callnames-')); dirs.push(root)
   const store = openStore(join(root, 'yogurt.db')); stores.push(store)
   const m = store.createMeeting({ title: 'Sync', startedAt: 1_000_000, endedAt: null, eventId: null, app: o.app === undefined ? 'Zoom' : o.app, attendees: o.attendees ?? [], state: 'recording' })
@@ -62,12 +63,12 @@ function setup(o: { app?: string | null; attendees?: Meeting['attendees']; micPi
   const hook = hookCallNames({
     store, myNames: () => o.myNames ?? ['Alex Morgan'], transcribed: () => done, changed: (id) => changed.push(id), log: (s) => logs.push(s), now: () => clock, every: () => {},
     watch: (ids, onLine, pids) => { watched.push(ids); watchedPids.push(pids); emit = onLine; return { stop: () => { stopped++ } } },
-    micPids: (app) => micPids[app] ?? [],
+    micPids: (app) => micPids[app] ?? [], learned: (name) => learned.push(name),
     onStart: (fn) => starts.push(fn), onStop: (fn) => stops.push(fn), onCapture: (fn) => captures.push(fn), onBind: (fn) => binds.push(fn),
   })
   const capture = new EventEmitter()
   return {
-    store, m, hook, watched, watchedPids, changed, logs, transcribed, stopped: () => stopped,
+    store, m, hook, watched, watchedPids, changed, logs, transcribed, learned, stopped: () => stopped,
     /** the processes of an app on the mic now */
     setMic(app: string, pids: number[]) { micPids[app] = pids },
     start() { starts.forEach((f) => f(m)); captures.forEach((f) => f(capture, m.id)) },
@@ -273,6 +274,46 @@ describe('hookCallNames', () => {
       starts.forEach((f) => f(m))
       expect(info.mock.calls.flat().join('\n')).toContain("call names: FaceTime can't be read")
     } finally { info.mockRestore() }
+  })
+
+  describe('my name in the call is not one Yogurt knows, and the app does not say which tile is mine', () => {
+    const people = ['Lex M.', 'Dana Smith', 'Kim Lee']
+    /** I talk alone from 10 s to 20 s, Dana from 20 s to 30 s, then Kim while my tile lights up for a word of mine */
+    const call = (s: ReturnType<typeof setup>) => {
+      s.start(); s.audio(10_000, 2_000_100)
+      s.store.addSegments([
+        { meetingId: s.m.id, track: 'me', startMs: 10_000, endMs: 20_000, text: 'Let me walk you through the plan.', speaker: 'me' },
+        { meetingId: s.m.id, track: 'them', startMs: 21_000, endMs: 29_000, text: 'That works for us.', speaker: null },
+        { meetingId: s.m.id, track: 'me', startMs: 32_000, endMs: 33_000, text: 'Yeah.', speaker: 'me' },
+        { meetingId: s.m.id, track: 'them', startMs: 31_000, endMs: 35_000, text: 'And we ship on Thursday.', speaker: null },
+      ])
+      const zero = 2_000_100 - 10_100
+      for (let ms = 10_000; ms < 20_000; ms += 500) s.emit(zoomLine(zero + ms + 700, people, 'Lex M.'))
+      for (let ms = 20_000; ms < 30_000; ms += 500) s.emit(zoomLine(zero + ms + 700, people, 'Dana Smith'))
+      for (let ms = 30_000; ms < 36_000; ms += 500) s.emit(zoomLine(zero + ms + 700, people, 'Lex M.'))
+    }
+    it('is learned from when my microphone heard me: no line of the other side is mine, I am no attendee, and the name is kept', async () => {
+      const s = setup({ myNames: ['Alex Morgan'] })
+      call(s)
+      s.stop(); s.transcribed(); await s.hook.finished(s.m.id)
+      expect(s.store.segments(s.m.id).filter((l) => l.track === 'them').map((l) => l.speaker)).toEqual(['Dana Smith', null])
+      expect(s.store.meeting(s.m.id)!.attendees.map((a) => a.name).sort()).toEqual(['Dana Smith', 'Kim Lee'])
+      expect(s.learned).toEqual(['Lex M.'])
+      // counts only in the log, never the name
+      expect(s.logs.join('\n')).not.toContain('Lex')
+    })
+    it('already keeps my name off a line just heard, while the meeting records', () => {
+      const s = setup({ myNames: ['Alex Morgan'] })
+      call(s)
+      expect(s.hook.nameFor(s.m.id, 31_000, 35_000)).toBeNull()
+      expect(s.hook.nameFor(s.m.id, 21_000, 29_000)).toBe('Dana Smith')
+    })
+    it('a name Yogurt knows already is not learned again', async () => {
+      const s = setup({ myNames: ['lex m.'] })
+      call(s)
+      s.stop(); s.transcribed(); await s.hook.finished(s.m.id)
+      expect(s.learned).toEqual([])
+    })
   })
 
   it('a resumed session names only new lines and preserves previous speaker labels', async () => {

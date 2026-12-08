@@ -1103,5 +1103,7 @@
   "Start command": "Polecenie uruchamiania",
   "Stop command": "Polecenie zatrzymywania",
   "Optional. Yogurt runs the start command when a summary needs the server and it is not running, and the stop command once the summaries are written.": "Opcjonalne. Yogurt uruchamia polecenie uruchamiania, gdy podsumowanie potrzebuje serwera, a ten nie działa, oraz polecenie zatrzymywania po napisaniu podsumowań.",
-  "Not running. Yogurt starts it when a summary is written.": "Nie działa. Yogurt uruchomi go, gdy będzie pisane podsumowanie."
+  "Not running. Yogurt starts it when a summary is written.": "Nie działa. Yogurt uruchomi go, gdy będzie pisane podsumowanie.",
+  "Other names in calls": "Inne imiona w rozmowach",
+  "Names call apps show for you, separated by commas. Yogurt adds one when your microphone shows it is you, and never gives these names to someone else.": "Nazwy, pod którymi pokazują cię aplikacje do rozmów, oddzielone przecinkami. Yogurt dodaje nazwę, gdy mikrofon pokazuje, że to ty, i nigdy nie przypisuje tych nazw komuś innemu."
 }

@@ -1033,5 +1033,7 @@
   "Start command": "Indítóparancs",
   "Stop command": "Leállítóparancs",
   "Optional. Yogurt runs the start command when a summary needs the server and it is not running, and the stop command once the summaries are written.": "Nem kötelező. A Yogurt akkor futtatja az indítóparancsot, amikor egy összefoglalóhoz kell a kiszolgáló, és az nem fut, a leállítóparancsot pedig akkor, amikor az összefoglalók elkészültek.",
-  "Not running. Yogurt starts it when a summary is written.": "Nem fut. A Yogurt elindítja, amikor összefoglaló készül."
+  "Not running. Yogurt starts it when a summary is written.": "Nem fut. A Yogurt elindítja, amikor összefoglaló készül.",
+  "Other names in calls": "További nevek hívásokban",
+  "Names call apps show for you, separated by commas. Yogurt adds one when your microphone shows it is you, and never gives these names to someone else.": "Azok a nevek, amelyeken a hívásalkalmazások megjelenítenek, vesszővel elválasztva. A Yogurt hozzáad egyet, amikor a mikrofonod alapján te vagy az, és ezeket a neveket soha nem adja másnak."
 }

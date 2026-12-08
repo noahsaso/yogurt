@@ -1042,5 +1042,7 @@
   "Start command": "शुरू करने का कमांड",
   "Stop command": "बंद करने का कमांड",
   "Optional. Yogurt runs the start command when a summary needs the server and it is not running, and the stop command once the summaries are written.": "वैकल्पिक। जब किसी सारांश को सर्वर की ज़रूरत हो और वह चल न रहा हो, तो Yogurt शुरू करने का कमांड चलाता है, और सारांश लिखे जाने के बाद बंद करने का कमांड।",
-  "Not running. Yogurt starts it when a summary is written.": "चल नहीं रहा। सारांश लिखते समय Yogurt इसे शुरू करता है।"
+  "Not running. Yogurt starts it when a summary is written.": "चल नहीं रहा। सारांश लिखते समय Yogurt इसे शुरू करता है।",
+  "Other names in calls": "कॉल में अन्य नाम",
+  "Names call apps show for you, separated by commas. Yogurt adds one when your microphone shows it is you, and never gives these names to someone else.": "वे नाम जो कॉल ऐप आपके लिए दिखाते हैं, अल्पविराम से अलग। जब आपका माइक्रोफ़ोन दिखाता है कि वह आप हैं, तो Yogurt नाम जोड़ देता है, और ये नाम कभी किसी और को नहीं देता।"
 }

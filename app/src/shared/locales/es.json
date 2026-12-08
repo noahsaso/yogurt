@@ -1072,5 +1072,7 @@
   "Start command": "Comando de inicio",
   "Stop command": "Comando de detención",
   "Optional. Yogurt runs the start command when a summary needs the server and it is not running, and the stop command once the summaries are written.": "Opcional. Yogurt ejecuta el comando de inicio cuando un resumen necesita el servidor y no está en marcha, y el de detención cuando los resúmenes están escritos.",
-  "Not running. Yogurt starts it when a summary is written.": "No está en marcha. Yogurt lo inicia cuando se escribe un resumen."
+  "Not running. Yogurt starts it when a summary is written.": "No está en marcha. Yogurt lo inicia cuando se escribe un resumen.",
+  "Other names in calls": "Otros nombres en llamadas",
+  "Names call apps show for you, separated by commas. Yogurt adds one when your microphone shows it is you, and never gives these names to someone else.": "Nombres con los que te muestran las apps de llamadas, separados por comas. Yogurt añade uno cuando tu micrófono muestra que eres tú, y nunca da estos nombres a otra persona."
 }

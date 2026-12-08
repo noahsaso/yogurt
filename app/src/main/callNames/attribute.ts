@@ -150,3 +150,41 @@ export function othersIn(samples: CallSample[], o: Opts = {}): string[] {
   const me = new Set(samples.flatMap((s) => (s.me ? [norm(s.me)] : [])))
   return [...out].filter(([k]) => !me.has(k)).map(([, v]) => v)
 }
+
+type Span = { startMs: number; endMs: number }
+/** a reading counts as "only I was talking" this far inside a line of mine, and this far from any line of theirs */
+const INSIDE_MS = 300, CLEAR_MS = 1000
+/** readings with my name marked while only I talked, before it is believed */
+export const OWN_NAME_MARKS = 8
+
+/**
+ * Which name in the call is the person using Yogurt, when the app does not say: the one it marks as talking while
+ * their microphone heard them and the other side said nothing. mine and theirs are the lines of the two tracks.
+ * null: too little to go on, the app does not mark my own tile, two names fit about as well, or the name is marked
+ * as much while only the other side talks (a mark that stays on, a tile that lights for any sound).
+ */
+export function ownName(samples: readonly CallSample[], mine: readonly Span[], theirs: readonly Span[], enough = OWN_NAME_MARKS): string | null {
+  const within = (spans: readonly Span[], ms: number, pad: number) => spans.some((x) => ms >= x.startMs - pad && ms <= x.endMs + pad)
+  const alone = new Map<string, number>(), others = new Map<string, number>(), written = new Map<string, string>()
+  let aloneMarked = 0, othersSeen = 0
+  for (const s of samples) {
+    if (s.ok === false) continue
+    const me = within(mine, s.ms, -INSIDE_MS), them = within(theirs, s.ms, CLEAR_MS)
+    const names = [...new Set(s.speaking.map(norm))]
+    for (const p of s.speaking) if (!written.has(norm(p))) written.set(norm(p), p)
+    if (me && !them) {
+      if (names.length) aloneMarked++
+      for (const n of names) alone.set(n, (alone.get(n) ?? 0) + 1)
+    } else if (within(theirs, s.ms, -INSIDE_MS) && !within(mine, s.ms, CLEAR_MS)) {
+      othersSeen++
+      for (const n of names) others.set(n, (others.get(n) ?? 0) + 1)
+    }
+  }
+  const ranked = [...alone].sort((a, b) => b[1] - a[1])
+  if (!ranked.length) return null
+  const [name, n] = ranked[0]
+  if (n < enough || n < 0.7 * aloneMarked || (ranked[1]?.[1] ?? 0) > n / 2) return null
+  // marked nearly as often when I said nothing: not a mark of me talking
+  if (othersSeen && (others.get(name) ?? 0) / othersSeen > 0.5 * (n / aloneMarked)) return null
+  return written.get(name) ?? null
+}

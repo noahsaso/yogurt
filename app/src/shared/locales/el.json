@@ -1060,5 +1060,7 @@
   "Start command": "Εντολή εκκίνησης",
   "Stop command": "Εντολή διακοπής",
   "Optional. Yogurt runs the start command when a summary needs the server and it is not running, and the stop command once the summaries are written.": "Προαιρετικό. Το Yogurt εκτελεί την εντολή εκκίνησης όταν μια σύνοψη χρειάζεται τον διακομιστή και αυτός δεν εκτελείται, και την εντολή διακοπής μόλις γραφτούν οι συνόψεις.",
-  "Not running. Yogurt starts it when a summary is written.": "Δεν εκτελείται. Το Yogurt τον ξεκινά όταν γράφεται μια σύνοψη."
+  "Not running. Yogurt starts it when a summary is written.": "Δεν εκτελείται. Το Yogurt τον ξεκινά όταν γράφεται μια σύνοψη.",
+  "Other names in calls": "Άλλα ονόματα στις κλήσεις",
+  "Names call apps show for you, separated by commas. Yogurt adds one when your microphone shows it is you, and never gives these names to someone else.": "Ονόματα με τα οποία σε εμφανίζουν οι εφαρμογές κλήσεων, χωρισμένα με κόμματα. Το Yogurt προσθέτει ένα όταν το μικρόφωνό σου δείχνει ότι είσαι εσύ, και δεν δίνει ποτέ αυτά τα ονόματα σε κάποιον άλλον."
 }

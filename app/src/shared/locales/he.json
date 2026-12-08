@@ -1069,5 +1069,7 @@
   "Start command": "פקודת הפעלה",
   "Stop command": "פקודת עצירה",
   "Optional. Yogurt runs the start command when a summary needs the server and it is not running, and the stop command once the summaries are written.": "אופציונלי. Yogurt מריץ את פקודת ההפעלה כשסיכום צריך את השרת והוא אינו פועל, ואת פקודת העצירה לאחר שהסיכומים נכתבו.",
-  "Not running. Yogurt starts it when a summary is written.": "לא פועל. Yogurt מפעיל אותו כשנכתב סיכום."
+  "Not running. Yogurt starts it when a summary is written.": "לא פועל. Yogurt מפעיל אותו כשנכתב סיכום.",
+  "Other names in calls": "שמות נוספים בשיחות",
+  "Names call apps show for you, separated by commas. Yogurt adds one when your microphone shows it is you, and never gives these names to someone else.": "שמות שאפליקציות שיחות מציגות עבורך, מופרדים בפסיקים. Yogurt מוסיף שם כשהמיקרופון שלך מראה שזה אתה, ולעולם אינו נותן את השמות האלה למישהו אחר."
 }

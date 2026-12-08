@@ -1098,5 +1098,7 @@
   "Start command": "Příkaz pro spuštění",
   "Stop command": "Příkaz pro zastavení",
   "Optional. Yogurt runs the start command when a summary needs the server and it is not running, and the stop command once the summaries are written.": "Volitelné. Yogurt spustí příkaz pro spuštění, když souhrn potřebuje server a ten neběží, a příkaz pro zastavení, jakmile jsou souhrny napsané.",
-  "Not running. Yogurt starts it when a summary is written.": "Neběží. Yogurt ho spustí, až se bude psát souhrn."
+  "Not running. Yogurt starts it when a summary is written.": "Neběží. Yogurt ho spustí, až se bude psát souhrn.",
+  "Other names in calls": "Další jména v hovorech",
+  "Names call apps show for you, separated by commas. Yogurt adds one when your microphone shows it is you, and never gives these names to someone else.": "Jména, pod kterými vás zobrazují aplikace pro hovory, oddělená čárkami. Yogurt přidá jméno, když podle mikrofonu pozná, že jste to vy, a tato jména nikdy nepřiřadí nikomu jinému."
 }

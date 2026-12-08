@@ -1112,5 +1112,7 @@
   "Start command": "أمر التشغيل",
   "Stop command": "أمر الإيقاف",
   "Optional. Yogurt runs the start command when a summary needs the server and it is not running, and the stop command once the summaries are written.": "اختياري. يشغّل Yogurt أمر التشغيل عندما يحتاج ملخص إلى الخادم وهو لا يعمل، وأمر الإيقاف بعد كتابة الملخصات.",
-  "Not running. Yogurt starts it when a summary is written.": "لا يعمل. يشغّله Yogurt عند كتابة ملخص."
+  "Not running. Yogurt starts it when a summary is written.": "لا يعمل. يشغّله Yogurt عند كتابة ملخص.",
+  "Other names in calls": "أسماء أخرى في المكالمات",
+  "Names call apps show for you, separated by commas. Yogurt adds one when your microphone shows it is you, and never gives these names to someone else.": "الأسماء التي تعرضها لك تطبيقات المكالمات، مفصولة بفواصل. يضيف Yogurt اسمًا عندما يُظهر ميكروفونك أنه أنت، ولا يعطي هذه الأسماء لأي شخص آخر أبدًا."
 }
