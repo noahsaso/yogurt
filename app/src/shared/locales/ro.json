@@ -1072,5 +1072,9 @@
   "Connected to {model}": "Conectat la {model}",
   "Not reachable. Yogurt's own model writes summaries until it is.": "Nu poate fi accesat. Până atunci, rezumatele sunt scrise de modelul propriu al Yogurt.",
   "Use an address on this computer, like http://127.0.0.1:8082.": "Folosește o adresă de pe acest computer, de exemplu http://127.0.0.1:8082.",
-  "Written by {model}": "Scris de {model}"
+  "Written by {model}": "Scris de {model}",
+  "Start command": "Comandă de pornire",
+  "Stop command": "Comandă de oprire",
+  "Optional. Yogurt runs the start command when a summary needs the server and it is not running, and the stop command once the summaries are written.": "Opțional. Yogurt rulează comanda de pornire când un rezumat are nevoie de server și acesta nu rulează, și comanda de oprire după ce rezumatele sunt scrise.",
+  "Not running. Yogurt starts it when a summary is written.": "Nu rulează. Yogurt îl pornește când se scrie un rezumat."
 }

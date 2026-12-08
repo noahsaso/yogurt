@@ -36,7 +36,7 @@ import { pathToFileURL } from 'node:url'
 import { isFake, modelsFolder, userDataDir } from './paths'
 import { ensureDesktopEntry } from './linuxDesktopEntry'
 import { logToFile } from './log'
-import { beginReminderOnboarding, meetingRemindersSetting, detectsMeetings, includesRecordingCredit, tellsSpeakersApart, loadSettings, localeOf, keepsRecording, recordingReminderOn, spokenSetting, stopsWhenCallEnds, updateSettings, migrateVisibility, visibilityOf, summaryLanguageSetting, summaryInstructionsSetting, summaryServerSetting } from './settings'
+import { beginReminderOnboarding, meetingRemindersSetting, detectsMeetings, includesRecordingCredit, tellsSpeakersApart, loadSettings, localeOf, keepsRecording, recordingReminderOn, spokenSetting, stopsWhenCallEnds, updateSettings, migrateVisibility, visibilityOf, summaryLanguageSetting, summaryInstructionsSetting, summaryServerSetting, summaryServerCommands } from './settings'
 import { CALL_GONE_MS, micPids, useCallApps, watchEveryMs, type MicApp } from './detect'
 import { systemLocale } from './locale'
 import { onLanguage, setLanguage, t } from '../shared/i18n'
@@ -782,7 +782,8 @@ app.whenReady().then(() => {
   // set once the voice model's download exists, further down
   let speakersApartChanged: (() => void) | undefined
   // the person's own model server for summaries, when they set one up in Settings (notes/external.ts)
-  const summaryServer = createExternalModel({ url: () => summaryServerSetting(loadSettings(settingsFile)) })
+  const summaryServer = createExternalModel({ url: () => summaryServerSetting(loadSettings(settingsFile)), commands: () => summaryServerCommands(loadSettings(settingsFile)) })
+  app.on('will-quit', () => summaryServer.shutdown())
   const preferences = hookPreferences({
     checkSummaryServer: () => summaryServer.check(),
     betaChanged: (key) => { if (key === 'tellSpeakersApart') speakersApartChanged?.(); },

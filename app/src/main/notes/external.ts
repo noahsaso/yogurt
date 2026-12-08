@@ -1,3 +1,4 @@
+import { spawn } from 'node:child_process'
 import { CONTEXT } from '../../shared/engine-protocol'
 import { cleanSummaryServer } from '../../shared/summaryServer'
 import type { Llm } from './enhance'
@@ -9,7 +10,25 @@ import type { Llm } from './enhance'
  */
 
 /** "/x/Inkling-2-Mini-IQ4_NL.gguf" → "Inkling-2-Mini-IQ4_NL": what a summary says it was written by */
-export const modelLabel = (id: string): string => (id.split(/[\\/]/).pop() ?? '').replace(/\.gguf$/i, '').trim()
+export const modelLabel = (id: string): string => {
+  const parts = id.split(/[\\/]/).filter(Boolean)
+  const last = (parts.pop() ?? '').replace(/\.gguf$/i, '').trim()
+  // a folder named only for how the model is packed ("4-bit", "Q4_K_M") says nothing without the one it is in
+  const above = parts.pop()?.trim()
+  return above && /^(\d+-?bit|q\d\w*|f16|bf16|fp16)$/i.test(last) ? `${above} ${last}` : last
+}
+
+/**
+ * Runs a command of the person's in their own shell (as a login shell on a Mac or Linux, so it finds what their
+ * terminal finds). done: when it has ended, however it ended; kill: for one still running.
+ */
+export function runCommand(command: string): { done: Promise<void>; kill(): void } {
+  const child = process.platform === 'win32'
+    ? spawn(command, { shell: true, stdio: 'ignore', windowsHide: true })
+    : spawn(process.env.SHELL || '/bin/sh', ['-lc', command], { stdio: 'ignore' })
+  const done = new Promise<void>((resolve) => { child.once('exit', () => resolve()); child.once('error', (e) => { console.error('a summary model server command did not run', e); resolve() }) })
+  return { done, kill: () => { try { child.kill() } catch { /* gone already */ } } }
+}
 
 /**
  * counts without a tokenizer: high on purpose, so a meeting is split into parts rather than cut off. By bytes, since
@@ -26,6 +45,10 @@ const THINKING_ROOM = 4096
 /** a server that says nothing for this long has stopped: a slow model reading a long meeting takes minutes, not this */
 const STALL_MS = 10 * 60_000
 const TOKENIZE_STALL_MS = 15_000
+/** a model of tens of gigabytes takes a while to load */
+const START_WAIT_MS = 5 * 60_000
+/** long enough for the title that follows a summary and for the next summary waiting, short enough not to hold the memory */
+const IDLE_MS = 60_000
 
 const TAGS = ['<think>', '</think>', '<thinking>', '</thinking>']
 /**
@@ -52,10 +75,52 @@ export function withoutThoughts(raw: string, done = false): string {
   return s.replace(/^\s+/, '')
 }
 
-export function createExternalModel(o: { /** the saved address ('' when none) */ url: () => string; fetch?: typeof fetch; /** how long it may take to say it is there */ timeoutMs?: number; /** how long it may say nothing while writing */ stallMs?: number }) {
+export function createExternalModel(o: { /** the saved address ('' when none) */ url: () => string; fetch?: typeof fetch; /** how long it may take to say it is there */ timeoutMs?: number; /** how long it may say nothing while writing */ stallMs?: number
+  /** the person's commands that start the server when a summary needs it and stop it after ('' for one not set) */
+  commands?: () => { start: string; stop: string }; run?: typeof runCommand
+  /** how long a started server may take to answer, how often it is asked, and how long after the last use it is stopped */
+  startWaitMs?: number; pollMs?: number; idleMs?: number }) {
   // a redirect is never followed: whatever answers on that port must not pass meeting text on to another computer
   const get: typeof fetch = (url, init) => (o.fetch ?? fetch)(url, { ...init, redirect: 'error' })
   const address = () => cleanSummaryServer(o.url()) || ''
+
+  const commands = () => o.commands?.() ?? { start: '', stop: '' }
+  const run = o.run ?? runCommand
+  /** a server Yogurt started itself (never one that was running already): it is stopped again when nothing has used it for a while */
+  let started: { kill(): void } | undefined
+  let using = 0
+  let idle: ReturnType<typeof setTimeout> | undefined
+  let stopping: Promise<void> = Promise.resolve()
+  const stop = () => {
+    clearTimeout(idle); idle = undefined
+    if (!started) return
+    started.kill(); started = undefined
+    const { stop: command } = commands()
+    if (command) { console.log('NOTES stopping the summary model server'); stopping = run(command).done }
+  }
+  /** f uses the server: it is not stopped meanwhile, and the wait to stop it starts over after */
+  const use = async <T>(f: () => Promise<T>): Promise<T> => {
+    using++; clearTimeout(idle); idle = undefined
+    try { return await f() } finally { if (--using === 0 && started) idle = setTimeout(stop, o.idleMs ?? IDLE_MS) }
+  }
+  /** runs the start command and waits for the server to answer; undefined (and stopped again) when it does not in time */
+  const start = async (base: string, signal?: AbortSignal): Promise<string | undefined> => {
+    const { start: command } = commands()
+    if (!command) return undefined
+    await stopping
+    console.log('NOTES starting the summary model server')
+    started = run(command)
+    const until = Date.now() + (o.startWaitMs ?? START_WAIT_MS)
+    while (Date.now() < until) {
+      const id = await modelOf(base, signal)
+      if (id) return id
+      await new Promise((r) => setTimeout(r, o.pollMs ?? 1000))
+      signal?.throwIfAborted()
+    }
+    console.warn('NOTES the summary model server did not answer after its start command')
+    stop()
+    return undefined
+  }
 
   /** the model it has loaded, when it answers in time */
   const modelOf = async (base: string, signal?: AbortSignal): Promise<string | undefined> => {
@@ -78,10 +143,10 @@ export function createExternalModel(o: { /** the saved address ('' when none) */
 
   return {
     /** signal: the job's; everything the model does for it stops with it. undefined: no address, or nothing answers there */
-    async connect(signal?: AbortSignal): Promise<Llm | undefined> {
+    connect(signal?: AbortSignal): Promise<Llm | undefined> { return use(async () => {
       const base = address()
       if (!base) return undefined
-      const id = await modelOf(base, signal)
+      const id = (await modelOf(base, signal)) ?? (await start(base, signal))
       if (!id) return undefined
       const contextSize = Math.max(2048, (await contextOf(base, signal)) - THINKING_ROOM)
       let tokenizes = true
@@ -99,14 +164,14 @@ export function createExternalModel(o: { /** the saved address ('' when none) */
       }
       return {
         name: modelLabel(id), external: true, contextSize,
-        async count(texts) {
+        count: (texts) => use(async () => {
           const out = new Array<number>(texts.length)
           let next = 0
           const worker = async () => { while (next < texts.length) { const i = next++; out[i] = await countOne(texts[i]) } }
           await Promise.all(Array.from({ length: Math.min(TOKENIZE_AT_ONCE, texts.length) }, worker))
           return out
-        },
-        async chat(prompt, onToken, opts) {
+        }),
+        chat: (prompt, onToken, opts) => use(async () => {
           signal?.throwIfAborted()
           const messages = [...(opts?.before ?? []).map((content, i) => ({ role: i % 2 ? 'assistant' : 'user', content })), { role: 'user', content: prompt }]
           // ours stops it when it goes quiet; the job's when the job is cancelled
@@ -159,15 +224,17 @@ export function createExternalModel(o: { /** the saved address ('' when none) */
             if (answer.startsWith(shown) && answer.length > shown.length) onToken(answer.slice(shown.length))
             return answer
           } finally { clearTimeout(timer) }
-        },
+        }),
       }
-    },
-    /** for Settings: the model there now ({}: none answers) */
-    async check(): Promise<{ model?: string }> {
+    }) },
+    /** for Settings: the model there now; none answers: {}, or starts when Yogurt will start it for a summary. Never starts it */
+    async check(): Promise<{ model?: string; starts?: true }> {
       const base = address()
       const id = base ? await modelOf(base) : undefined
-      return id ? { model: modelLabel(id) } : {}
+      return id ? { model: modelLabel(id) } : base && commands().start ? { starts: true } : {}
     },
+    /** Yogurt quits: a server it started does not stay behind */
+    shutdown: stop,
   }
 }
 export type ExternalModel = ReturnType<typeof createExternalModel>

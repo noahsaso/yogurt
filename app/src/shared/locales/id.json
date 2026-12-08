@@ -996,5 +996,9 @@
   "Connected to {model}": "Terhubung ke {model}",
   "Not reachable. Yogurt's own model writes summaries until it is.": "Tidak dapat dijangkau. Model milik Yogurt sendiri menulis ringkasan sampai server dapat dijangkau.",
   "Use an address on this computer, like http://127.0.0.1:8082.": "Gunakan alamat di komputer ini, misalnya http://127.0.0.1:8082.",
-  "Written by {model}": "Ditulis oleh {model}"
+  "Written by {model}": "Ditulis oleh {model}",
+  "Start command": "Perintah mulai",
+  "Stop command": "Perintah berhenti",
+  "Optional. Yogurt runs the start command when a summary needs the server and it is not running, and the stop command once the summaries are written.": "Opsional. Yogurt menjalankan perintah mulai saat ringkasan membutuhkan server dan server tidak berjalan, dan perintah berhenti setelah ringkasan selesai ditulis.",
+  "Not running. Yogurt starts it when a summary is written.": "Tidak berjalan. Yogurt memulainya saat ringkasan ditulis."
 }

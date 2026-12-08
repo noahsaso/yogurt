@@ -4,7 +4,7 @@ import { betaOn } from '../shared/beta'
 import { isLocale } from '../shared/i18n'
 import { spokenOf, type Spoken } from '../shared/spoken'
 import { cleanSummaryInstructions } from '../shared/summaryInstructions'
-import { cleanSummaryServer } from '../shared/summaryServer'
+import { cleanSummaryCommand, cleanSummaryServer } from '../shared/summaryServer'
 import { isRecordingIndicator, type RecordingIndicator, type TranscriptionTiming, type SummaryTiming } from '../shared/types'
 import type { MeetingReminders } from '../shared/preCall'
 
@@ -94,6 +94,9 @@ export type Settings = { theme?: 'light' | 'dark'; language?: string; /** what t
   summaryInstructions?: string
   /** a model server on this computer that writes the summaries when it is running (shared/summaryServer.ts); Yogurt's own model when left out */
   summaryServer?: string
+  /** commands of theirs that start that server when a summary needs it, and stop it after (run in their shell) */
+  summaryServerStart?: string
+  summaryServerStop?: string
   /** a copy of each meeting goes to autoExportFolder as Markdown (autoExport.ts); off unless turned on */
   autoExport?: boolean
   autoExportFolder?: string
@@ -121,6 +124,8 @@ export const summaryTimingSetting = (s: Settings): SummaryTiming => s.summaryTim
 export const summaryLanguageSetting = (s: Settings): string => isLocale(s.summaryLanguage) ? s.summaryLanguage : ''
 /** '' when none is saved, or what is saved is not an address on this computer */
 export const summaryServerSetting = (s: Settings): string => cleanSummaryServer(s.summaryServer) || ''
+/** '' for one that is not saved */
+export const summaryServerCommands = (s: Settings): { start: string; stop: string } => ({ start: cleanSummaryCommand(s.summaryServerStart) ?? '', stop: cleanSummaryCommand(s.summaryServerStop) ?? '' })
 /** '' when none are saved */
 export const summaryInstructionsSetting = (s: Settings): string => cleanSummaryInstructions(s.summaryInstructions) ?? ''
 

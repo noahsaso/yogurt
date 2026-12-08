@@ -1071,5 +1071,9 @@
   "Connected to {model}": "Connecté à {model}",
   "Not reachable. Yogurt's own model writes summaries until it is.": "Injoignable. Le modèle de Yogurt rédige les résumés en attendant.",
   "Use an address on this computer, like http://127.0.0.1:8082.": "Utilisez une adresse sur cet ordinateur, par exemple http://127.0.0.1:8082.",
-  "Written by {model}": "Rédigé par {model}"
+  "Written by {model}": "Rédigé par {model}",
+  "Start command": "Commande de démarrage",
+  "Stop command": "Commande d’arrêt",
+  "Optional. Yogurt runs the start command when a summary needs the server and it is not running, and the stop command once the summaries are written.": "Facultatif. Yogurt exécute la commande de démarrage quand un résumé a besoin du serveur et qu’il ne tourne pas, et la commande d’arrêt une fois les résumés rédigés.",
+  "Not running. Yogurt starts it when a summary is written.": "Pas démarré. Yogurt le démarre quand un résumé est rédigé."
 }

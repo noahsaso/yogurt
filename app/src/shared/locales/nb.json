@@ -1053,5 +1053,9 @@
   "Connected to {model}": "Koblet til {model}",
   "Not reachable. Yogurt's own model writes summaries until it is.": "Kan ikke nås. Yogurts egen modell skriver oppsummeringer til den kan det.",
   "Use an address on this computer, like http://127.0.0.1:8082.": "Bruk en adresse på denne datamaskinen, for eksempel http://127.0.0.1:8082.",
-  "Written by {model}": "Skrevet av {model}"
+  "Written by {model}": "Skrevet av {model}",
+  "Start command": "Startkommando",
+  "Stop command": "Stoppkommando",
+  "Optional. Yogurt runs the start command when a summary needs the server and it is not running, and the stop command once the summaries are written.": "Valgfritt. Yogurt kjører startkommandoen når et sammendrag trenger serveren og den ikke kjører, og stoppkommandoen når sammendragene er skrevet.",
+  "Not running. Yogurt starts it when a summary is written.": "Kjører ikke. Yogurt starter den når et sammendrag skrives."
 }

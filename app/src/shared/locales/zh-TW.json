@@ -996,5 +996,9 @@
   "Connected to {model}": "已連線到 {model}",
   "Not reachable. Yogurt's own model writes summaries until it is.": "無法連線。連上之前由 Yogurt 內建的模型撰寫摘要。",
   "Use an address on this computer, like http://127.0.0.1:8082.": "請使用這部電腦上的位址，例如 http://127.0.0.1:8082。",
-  "Written by {model}": "由 {model} 撰寫"
+  "Written by {model}": "由 {model} 撰寫",
+  "Start command": "啟動指令",
+  "Stop command": "停止指令",
+  "Optional. Yogurt runs the start command when a summary needs the server and it is not running, and the stop command once the summaries are written.": "選用。當摘要需要該伺服器而它未執行時,Yogurt 會執行啟動指令;摘要寫完後執行停止指令。",
+  "Not running. Yogurt starts it when a summary is written.": "未執行。寫摘要時 Yogurt 會啟動它。"
 }

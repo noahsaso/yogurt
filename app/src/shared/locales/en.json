@@ -501,5 +501,9 @@
   "Connected to {model}": "Connected to {model}",
   "Not reachable. Yogurt's own model writes summaries until it is.": "Not reachable. Yogurt's own model writes summaries until it is.",
   "Use an address on this computer, like http://127.0.0.1:8082.": "Use an address on this computer, like http://127.0.0.1:8082.",
-  "Written by {model}": "Written by {model}"
+  "Written by {model}": "Written by {model}",
+  "Start command": "Start command",
+  "Stop command": "Stop command",
+  "Optional. Yogurt runs the start command when a summary needs the server and it is not running, and the stop command once the summaries are written.": "Optional. Yogurt runs the start command when a summary needs the server and it is not running, and the stop command once the summaries are written.",
+  "Not running. Yogurt starts it when a summary is written.": "Not running. Yogurt starts it when a summary is written."
 }

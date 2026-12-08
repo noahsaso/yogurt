@@ -6,7 +6,7 @@ import { join } from 'node:path'
 const handlers = vi.hoisted(() => new Map<string, (...args: any[]) => any>())
 vi.mock('electron', () => ({ app: { getPreferredSystemLanguages: () => ['en-US'] }, ipcMain: { handle: (name: string, fn: (...args: any[]) => any) => handlers.set(name, fn) }, BrowserWindow: {}, nativeTheme: {} }))
 import { hookPreferences } from '../src/main/preferences'
-import { loadSettings, summaryServerSetting, updateSettings } from '../src/main/settings'
+import { loadSettings, summaryServerCommands, summaryServerSetting, updateSettings } from '../src/main/settings'
 
 const dirs: string[] = []
 afterEach(() => { dirs.splice(0).forEach((dir) => rmSync(dir, { recursive: true, force: true })); handlers.clear() })
@@ -38,4 +38,21 @@ it('saves only an address on this computer, says which model answers there, and 
   updateSettings(file, { summaryServer: 'http://example.com:80' })
   expect(get().summaryServer).toBe('')
   expect(summaryServerSetting(loadSettings(file))).toBe('')
+})
+
+it('saves the commands that start and stop the server, one line each', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'yogurt-summary-server-')); dirs.push(dir)
+  const file = join(dir, 'settings.json')
+  hookPreferences({ setShowNextMeeting: vi.fn(), file, permissions: {} as Parameters<typeof hookPreferences>[0]['permissions'], ask: false, setLogin() {}, loginOn: () => false, macName: () => '', relaunch: () => false } as unknown as Parameters<typeof hookPreferences>[0])
+  const get = () => handlers.get('settings:get')!()
+  const set = (value: unknown) => handlers.get('settings:summary-server-commands')!(null, value)
+  expect(get()).toMatchObject({ summaryServerStart: '', summaryServerStop: '' })
+  updateSettings(file, { theme: 'dark' })
+  expect(set({ start: '  ~/models/llmctl start qwen3-8\n', stop: '~/models/llmctl stop qwen3-8' })).toEqual({ start: '~/models/llmctl start qwen3-8', stop: '~/models/llmctl stop qwen3-8' })
+  expect(get()).toMatchObject({ summaryServerStart: '~/models/llmctl start qwen3-8', summaryServerStop: '~/models/llmctl stop qwen3-8' })
+  expect(summaryServerCommands(loadSettings(file))).toEqual({ start: '~/models/llmctl start qwen3-8', stop: '~/models/llmctl stop qwen3-8' })
+  for (const bad of [null, 'x', { start: 1, stop: '' }, { start: 'a' }]) expect(set(bad), JSON.stringify(bad)).toBeUndefined()
+  expect(set({ start: 'x'.repeat(900), stop: '' })).toEqual({ start: 'x'.repeat(500), stop: '' })
+  expect(set({ start: '', stop: '' })).toEqual({ start: '', stop: '' })
+  expect(loadSettings(file)).toEqual({ theme: 'dark' })
 })
