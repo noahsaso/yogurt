@@ -600,3 +600,27 @@ it.each(['manual', 'queued', 'stopped'] as const)('recording startup clears obso
   expect(s.transcriptionDraft(m.id)).toEqual([])
   expect(s.segments(m.id)).toMatchObject([line])
 })
+
+it('remembers which model wrote a summary, also in a database from before it was recorded', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'yogurt-written-by-'))
+  try {
+    const file = join(dir, 'yogurt.db')
+    let store = openStore(file)
+    const m = store.createMeeting({ title: 'Sync', startedAt: 1, endedAt: 2, eventId: null, app: null, attendees: [], state: 'stopped' })
+    store.setNotes(m.id, { enhanced: '## Plan' })
+    expect(store.writtenBy(m.id)).toBeNull()
+    store.setWrittenBy(m.id, 'Gemma 4 26B')
+    expect(store.writtenBy(m.id)).toBe('Gemma 4 26B')
+    store.setWrittenBy(m.id, null)
+    expect(store.writtenBy(m.id)).toBeNull()
+    store.close()
+    const db = new DatabaseSync(file)
+    db.exec('ALTER TABLE notes DROP COLUMN written_by')
+    db.close()
+    store = openStore(file)
+    expect(store.writtenBy(m.id)).toBeNull()
+    store.setWrittenBy(m.id, 'Inkling-2-Mini-IQ4_NL')
+    expect(store.writtenBy(m.id)).toBe('Inkling-2-Mini-IQ4_NL')
+    store.close()
+  } finally { rmSync(dir, { recursive: true, force: true }) }
+})

@@ -20,7 +20,7 @@ const DRAFT_EVERY_MS = 50
  * the one model queue, streamed to the window as they are written, then saved. "Write again" goes the same way.
  */
 export function hookNotes(p: {
-  store: Pick<Store, 'meeting' | 'notes' | 'setNotes' | 'writtenWith' | 'setWrittenWith' | 'attendeeNoticeDismissed' | 'setDismissedAttendees' | 'segments' | 'updateMeeting' | 'unenhancedMeetings'>
+  store: Pick<Store, 'meeting' | 'notes' | 'setNotes' | 'writtenWith' | 'setWrittenWith' | 'writtenBy' | 'setWrittenBy' | 'attendeeNoticeDismissed' | 'setDismissedAttendees' | 'segments' | 'updateMeeting' | 'unenhancedMeetings'>
   queue: Queue
   model: Pick<NotesModel, 'llm'> & Partial<Pick<NotesModel, 'needsLoad'>>
   /** Windows and Linux: say when the notes wait for the model to load (a Mac shows what it always did) */
@@ -52,6 +52,10 @@ export function hookNotes(p: {
   peopleRewriteMs?: number
   /** the person's own name, so the invite's other person is known */
   me?: () => string
+  /** the person's own model server (external.ts): it writes the summary and its title when it answers, p.model otherwise */
+  external?: { connect(signal?: AbortSignal): Promise<Llm | undefined> }
+  /** what p.model is called, for the note's "Written by" */
+  modelName?: () => string | undefined
 }) {
   const stopped = new Set<string>()
   const stopping = new Map<string, Promise<void>>()
@@ -79,6 +83,11 @@ export function hookNotes(p: {
     return sameAttendeeMembership(was, current) ? null : current
   }
 
+  const writer = (id: string) => p.store.writtenBy(id)
+  /** the person's model server when it answers, Yogurt's own model otherwise */
+  const pick = async (signal: AbortSignal): Promise<Llm> => (await p.external?.connect(signal).catch(() => { signal.throwIfAborted(); return undefined })) ?? p.model.llm(signal)
+  const nameOf = (llm: Llm) => llm.name ?? p.modelName?.() ?? null
+
   /** out of date, unless they are being written again on their own right now (then no hint) */
   const view = (id: string): NoteView => {
     const n = currentNotes(id)
@@ -86,7 +95,7 @@ export function hookNotes(p: {
     const saved = edits.get(id)
     const saves = saved && Object.fromEntries(Object.entries(saved).map(([side, edit]) => [side, { revision: edit.revision, status: edit.status, ...(edit.reason ? { reason: edit.reason } : {}) }]))
     const membership = n.enhanced != null && !rewriteTimers.has(id) && !rewriting.has(id) ? changedMembership(id) : null
-    return { meetingId: id, mine: n.mine, enhanced: n.enhanced, edited: n.edited, status: l?.status ?? (n.enhanced != null ? 'done' : 'idle'), draft: l?.draft ?? '', peopleChanged: membership != null && !p.store.attendeeNoticeDismissed(id, membership), ...(l?.part ? { part: l.part } : {}), ...(l?.step ? { step: l.step } : {}), ...(saves ? { saves } : {}) }
+    return { meetingId: id, mine: n.mine, enhanced: n.enhanced, edited: n.edited, status: l?.status ?? (n.enhanced != null ? 'done' : 'idle'), draft: l?.draft ?? '', ...(n.enhanced != null && writer(id) ? { writtenBy: writer(id)! } : {}), peopleChanged: membership != null && !p.store.attendeeNoticeDismissed(id, membership), ...(l?.part ? { part: l.part } : {}), ...(l?.step ? { step: l.step } : {}), ...(saves ? { saves } : {}) }
   }
   const set = (id: string, status: NoteStatus, draft = '', part?: { part: number; of: number }, step?: NoteView['step']) => { live.set(id, { status, draft, part, step }); p.send(view(id)) }
 
@@ -145,20 +154,35 @@ export function hookNotes(p: {
     const flush = () => { timer = undefined; last = Date.now(); if (!signal.aborted) set(id, 'writing', draft.replace(/\n[ \t]*(?=\n)/g, '')) }
     try {
       console.info('NOTES', `writing the notes of ${id}`)
-      if (!quiet && p.showLoading && p.model.needsLoad?.()) set(id, 'waiting', '', undefined, 'loading')
-      const llm = await p.model.llm(signal)
+      const own = async () => {
+        if (!quiet && p.showLoading && p.model.needsLoad?.()) set(id, 'waiting', '', undefined, 'loading')
+        return p.model.llm(signal)
+      }
+      // the person's model server when it answers; Yogurt's own model otherwise, and whenever that server fails halfway
+      let llm = p.external ? (await p.external.connect(signal).catch(() => { signal.throwIfAborted(); return undefined })) ?? await own() : await own()
       signal.throwIfAborted()
       if (!quiet && live.get(id)?.step) set(id, 'waiting')
       // a generic title (or one made from earlier notes) gets one from these notes; theirs or the calendar's never
       const retitle = (x: Meeting) => x.titleSource === 'generic' || x.titleSource === 'auto'
       let askTitle: ((llm: Llm) => Promise<string>) | undefined
-      const md = await enhance({ signal, meeting: m, mine, segments, language, note, summaryLanguage: p.summaryLanguage?.(), instructions: p.summaryInstructions?.(), me: p.me?.(), words: meetingWords(m), ...(retitle(m) ? { titleLater: (ask) => { askTitle = ask } } : {}) }, llm, (t) => {
+      const run = (llm: Llm) => enhance({ signal, meeting: m, mine, segments, language, note, summaryLanguage: p.summaryLanguage?.(), instructions: p.summaryInstructions?.(), me: p.me?.(), words: meetingWords(m), ...(retitle(m) ? { titleLater: (ask) => { askTitle = ask } } : {}) }, llm, (t) => {
         if (quiet || signal.aborted) return
         draft += t
         if (timer) return
         const wait = DRAFT_EVERY_MS - (Date.now() - last)
         if (wait <= 0) flush(); else timer = setTimeout(flush, wait)
-      }, (part, of) => { if (!signal.aborted && !quiet) set(id, 'writing', '', { part, of }) }, p.earlier?.(id))
+      // parts summarised during the meeting are Yogurt's own model's: another model reads the meeting itself
+      }, (part, of) => { if (!signal.aborted && !quiet) set(id, 'writing', '', { part, of }) }, llm.external ? [] : p.earlier?.(id))
+      const md = await run(llm).catch(async (e) => {
+        if (!llm.external || signal.aborted) throw e
+        console.warn('NOTES', `the summary model server failed while writing ${id}; Yogurt's own model writes it`, e instanceof Error ? e.message : e)
+        if (timer) { clearTimeout(timer); timer = undefined }
+        draft = ''; askTitle = undefined
+        if (!quiet) set(id, 'writing', '')
+        llm = await own()
+        signal.throwIfAborted()
+        return run(llm)
+      })
       if (timer) clearTimeout(timer)
       if (quiet) {
         // stopped for a recording: the queue runs it again. Edited (or written again by hand) meanwhile: theirs stands
@@ -168,6 +192,7 @@ export function hookNotes(p: {
         stampBefore.set(id, p.store.writtenWith(id))
         p.store.setNotes(id, { enhanced: md, edited: false })
         p.store.setWrittenWith(id, used.stamp)
+        p.store.setWrittenBy(id, nameOf(llm))
         p.send({ ...view(id), rewrittenFrom: was.enhanced ?? '' })
         queueTitle(id, askTitle, m.attendees)
         p.summarized?.(id)
@@ -177,6 +202,7 @@ export function hookNotes(p: {
       // the person's own notes stay as they typed them, even if they typed on while this was written
       p.store.setNotes(id, { enhanced: md, edited: false })
       p.store.setWrittenWith(id, used.stamp)
+      p.store.setWrittenBy(id, nameOf(llm))
       finish(m, 'done')
       queueTitle(id, askTitle, m.attendees)
       p.summarized?.(id)
@@ -203,7 +229,7 @@ export function hookNotes(p: {
     }
     void p.queue.enqueue(async (signal) => {
       if (!current()) return
-      const llm = await p.model.llm(signal), m = current()
+      const llm = await pick(signal), m = current()
       if (!m || signal.aborted) return
       const me = p.me?.() ?? ''
       const n = currentNotes(id)

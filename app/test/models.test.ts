@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import type { Catalog, Hardware } from '@yogurt/picker'
 import catalogJson from '../../catalog/catalog.json'
-import { createModelStorage, modelFiles, modelsInUse, type ModelActivity } from '../src/main/models'
+import { createModelStorage, modelFiles, modelsInUse, notesModelName, type ModelActivity } from '../src/main/models'
 import { SetupController, type Installed } from '../src/main/setup'
 import { fakeDownloadDeps } from '../src/main/fake'
 import { createNotesModel } from '../src/main/notes/model'
@@ -211,4 +211,10 @@ it('lists the voice model of Tell speakers apart by its name, in use while that 
     expect(fetching.list().models[0]).toMatchObject({ id: voices.id, fraction: 0.5 })
     expect(fetching.remove(voices.id)).not.toBe('removed')
   } finally { rmSync(dir, { recursive: true, force: true }) }
+})
+
+it('names the notes model by its file, for the note that says which model wrote a summary', () => {
+  expect(notesModelName(catalog, '/Users/x/Library/Application Support/Yogurt/models/llm/gemma-4-26B_q4_0-it.gguf')).toBe('Gemma 4 26B')
+  expect(notesModelName(catalog, '/somewhere/else.gguf')).toBeUndefined()
+  expect(notesModelName(catalog, undefined)).toBeUndefined()
 })

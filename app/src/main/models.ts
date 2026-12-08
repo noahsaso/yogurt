@@ -44,6 +44,13 @@ export function modelFiles(catalog: Catalog, installed?: Installed, parakeetOff 
   ]
 }
 
+/** What the notes model in this file is called ("Gemma 4 26B"): what a summary says it was written by */
+export function notesModelName(catalog: Catalog, path: string | undefined): string | undefined {
+  if (!path) return undefined
+  const file = basename(path)
+  return catalog.models.find(m => m.builds.some(b => fileNameFor(b.url) === file))?.name
+}
+
 /** Selected models stay protected while idle too: a recording or queued job can load them at any time. */
 export function modelsInUse(installed?: Installed, loadedNotes?: string): string[] {
   if (!installed) return loadedNotes ? [loadedNotes] : []
