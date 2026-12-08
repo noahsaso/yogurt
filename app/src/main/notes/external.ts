@@ -15,6 +15,13 @@ export const modelLabel = (id: string): string => (id.split(/[\\/]/).pop() ?? ''
 const estimate = (text: string) => Math.ceil(text.length / 3)
 const TOKENIZE_AT_ONCE = 8
 const THINK = '<think>'
+/**
+ * Summaries are written straight away, as Yogurt's own model writes them: a model that thinks first spends the room
+ * for the answer on thoughts nobody reads. Two spellings, for a llama-server's chat templates and its own budget.
+ */
+const NO_THINKING = { chat_template_kwargs: { enable_thinking: false }, thinking_budget_tokens: 0 }
+/** extra tokens for a model that thinks whatever it is told */
+const THINKING_ROOM = 4096
 
 export function createExternalModel(o: { /** the saved address ('' when none) */ url: () => string; fetch?: typeof fetch; /** how long it may take to say it is there */ timeoutMs?: number }) {
   const get = o.fetch ?? fetch
@@ -48,6 +55,8 @@ export function createExternalModel(o: { /** the saved address ('' when none) */
       if (!id) return undefined
       const contextSize = await contextOf(base, signal)
       let tokenizes = true
+      /** the server refused our extra fields: only the standard ones from then on */
+      let plain = false
       const countOne = async (text: string): Promise<number> => {
         if (!text) return 0
         if (tokenizes) {
@@ -70,55 +79,66 @@ export function createExternalModel(o: { /** the saved address ('' when none) */
           return out
         },
         async chat(prompt, onToken, opts) {
-          signal?.throwIfAborted()
           const messages = [...(opts?.before ?? []).map((content, i) => ({ role: i % 2 ? 'assistant' : 'user', content })), { role: 'user', content: prompt }]
-          const r = await get(`${base}/v1/chat/completions`, { method: 'POST', headers: { 'content-type': 'application/json' }, signal,
-            body: JSON.stringify({ model: id, messages, stream: true, ...(opts?.maxTokens ? { max_tokens: opts.maxTokens } : {}), ...(opts?.temperature !== undefined ? { temperature: opts.temperature } : {}) }) })
-          if (!r.ok || !r.body) throw new Error(`the summary model server answered ${r.status}`)
-          let answer = ''
-          /** the start of the answer, held back until it is clear whether it opens with a thinking block (never shown or kept) */
-          let held: string | null = ''
-          const take = (text: string) => {
-            if (held === null) { answer += text; onToken(text); return }
-            held += text
-            const start = held.trimStart()
-            if (THINK.startsWith(start.slice(0, THINK.length)) && start.length < THINK.length) return
-            if (start.startsWith(THINK)) {
-              const end = start.indexOf('</think>')
-              if (end === -1) return
-              const rest = start.slice(end + '</think>'.length).trimStart()
+          /** one request: what it answered, and whether it thought (thinking is never shown or kept) */
+          const ask = async (maxTokens: number | undefined): Promise<{ answer: string; thought: boolean }> => {
+            signal?.throwIfAborted()
+            const body = { model: id, messages, stream: true, ...(maxTokens ? { max_tokens: maxTokens } : {}), ...(opts?.temperature !== undefined ? { temperature: opts.temperature } : {}), ...(plain ? {} : NO_THINKING) }
+            const r = await get(`${base}/v1/chat/completions`, { method: 'POST', headers: { 'content-type': 'application/json' }, signal, body: JSON.stringify(body) })
+            // a server that takes only the standard fields: asked again without ours, and from then on
+            if (r.status === 400 && !plain) { plain = true; await r.body?.cancel().catch(() => {}); return ask(maxTokens) }
+            if (!r.ok || !r.body) throw new Error(`the summary model server answered ${r.status}`)
+            let answer = '', thought = false
+            /** the start of the answer, held back until it is clear whether it opens with a thinking block */
+            let held: string | null = ''
+            const take = (text: string) => {
+              if (held === null) { answer += text; onToken(text); return }
+              held += text
+              const start = held.trimStart()
+              if (THINK.startsWith(start.slice(0, THINK.length)) && start.length < THINK.length) return
+              if (start.startsWith(THINK)) {
+                thought = true
+                const end = start.indexOf('</think>')
+                if (end === -1) return
+                const rest = start.slice(end + '</think>'.length).trimStart()
+                held = null
+                if (rest) { answer += rest; onToken(rest) }
+                return
+              }
+              const all = held
               held = null
-              if (rest) { answer += rest; onToken(rest) }
-              return
+              answer += all; onToken(all)
             }
-            const all = held
-            held = null
-            answer += all; onToken(all)
+            const reader = r.body.getReader(), decoder = new TextDecoder()
+            let buffer = ''
+            const line = (l: string) => {
+              if (!l.startsWith('data:')) return
+              const data = l.slice(5).trim()
+              if (!data || data === '[DONE]') return
+              let event: { choices?: Array<{ delta?: { content?: unknown; reasoning_content?: unknown } }>; error?: { message?: unknown } }
+              try { event = JSON.parse(data) } catch { return }
+              if (event.error) throw new Error(`the summary model server failed: ${String(event.error.message ?? 'unknown error')}`)
+              const d = event.choices?.[0]?.delta
+              if (typeof d?.reasoning_content === 'string' && d.reasoning_content) thought = true
+              if (typeof d?.content === 'string' && d.content) take(d.content)
+            }
+            for (;;) {
+              const { done, value } = await reader.read()
+              if (done) break
+              buffer += decoder.decode(value, { stream: true })
+              let at: number
+              while ((at = buffer.indexOf('\n')) !== -1) { line(buffer.slice(0, at).replace(/\r$/, '')); buffer = buffer.slice(at + 1) }
+            }
+            line(buffer)
+            signal?.throwIfAborted()
+            // an answer that only looked like the start of a thinking block is kept; one that stopped inside it says nothing
+            if (held && !held.trimStart().startsWith(THINK)) { const all = held; held = null; answer += all; onToken(all) }
+            return { answer, thought }
           }
-          const reader = r.body.getReader(), decoder = new TextDecoder()
-          let buffer = ''
-          const line = (l: string) => {
-            if (!l.startsWith('data:')) return
-            const data = l.slice(5).trim()
-            if (!data || data === '[DONE]') return
-            let event: { choices?: Array<{ delta?: { content?: unknown } }>; error?: { message?: unknown } }
-            try { event = JSON.parse(data) } catch { return }
-            if (event.error) throw new Error(`the summary model server failed: ${String(event.error.message ?? 'unknown error')}`)
-            const text = event.choices?.[0]?.delta?.content
-            if (typeof text === 'string' && text) take(text)
-          }
-          for (;;) {
-            const { done, value } = await reader.read()
-            if (done) break
-            buffer += decoder.decode(value, { stream: true })
-            let at: number
-            while ((at = buffer.indexOf('\n')) !== -1) { line(buffer.slice(0, at).replace(/\r$/, '')); buffer = buffer.slice(at + 1) }
-          }
-          line(buffer)
-          signal?.throwIfAborted()
-          // an answer that was all thinking, or stopped inside it, says nothing; one that only looked like its start is kept
-          if (held !== null && !held.trimStart().startsWith(THINK)) { const all = held; held = null; answer += all; onToken(all) }
-          return answer
+          const first = await ask(opts?.maxTokens)
+          // it thought all the same and the room for the answer went to that: once more, with room to finish thinking
+          if (!first.answer && first.thought && opts?.maxTokens) return (await ask(opts.maxTokens + THINKING_ROOM)).answer
+          return first.answer
         },
       }
     },

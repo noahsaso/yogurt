@@ -87,6 +87,39 @@ describe('createExternalModel', () => {
     const llm = (await createExternalModel({ url: () => s.url }).connect())!
     expect(await llm.chat('Write.', () => {})).toBe('<b>bold</b>')
   })
+  it('asks for the answer without thinking first, as Yogurt\'s own model writes (thinking would use up the room for the answer)', async () => {
+    const s = await llamaServer(stream(delta({ content: 'ok' })))
+    await (await createExternalModel({ url: () => s.url }).connect())!.chat('Write.', () => {}, { maxTokens: 50 })
+    expect(JSON.parse(s.seen.find((r) => r.path === '/v1/chat/completions')!.body)).toMatchObject({ chat_template_kwargs: { enable_thinking: false }, thinking_budget_tokens: 0 })
+  })
+  it('asks again the plain way when a server refuses the request for no thinking', async () => {
+    const s = await llamaServer((_req, res, body) => {
+      if ('chat_template_kwargs' in JSON.parse(body) || 'thinking_budget_tokens' in JSON.parse(body)) { res.writeHead(400).end('{"error":{"message":"unknown field"}}'); return }
+      return stream(delta({ content: 'plain answer' }))(_req, res, body)
+    })
+    const llm = (await createExternalModel({ url: () => s.url }).connect())!
+    expect(await llm.chat('Write.', () => {}, { maxTokens: 50 })).toBe('plain answer')
+    // and it remembers: the next request goes the plain way at once
+    expect(await llm.chat('Write.', () => {}, { maxTokens: 50 })).toBe('plain answer')
+    expect(s.seen.filter((r) => r.path === '/v1/chat/completions')).toHaveLength(3)
+  })
+  it('gives a model that thinks anyway room to finish thinking: an answer that was all thought is asked for once more', async () => {
+    const s = await llamaServer((_req, res, body) => {
+      const max = JSON.parse(body).max_tokens
+      return max <= 50 ? stream(delta({ reasoning_content: 'thinking, thinking' }), `data: ${JSON.stringify({ choices: [{ delta: {}, finish_reason: 'length' }] })}\n\n`)(_req, res, body)
+        : stream(delta({ reasoning_content: 'thinking' }), delta({ content: '## Plan' }))(_req, res, body)
+    })
+    const tokens: string[] = []
+    expect(await (await createExternalModel({ url: () => s.url }).connect())!.chat('Write.', (t) => tokens.push(t), { maxTokens: 50 })).toBe('## Plan')
+    expect(tokens).toEqual(['## Plan'])
+    const sent = s.seen.filter((r) => r.path === '/v1/chat/completions').map((r) => JSON.parse(r.body).max_tokens)
+    expect(sent).toEqual([50, 50 + 4096])
+  })
+  it('an answer that is empty for another reason is not asked for again', async () => {
+    const s = await llamaServer(stream(delta({ role: 'assistant' })))
+    expect(await (await createExternalModel({ url: () => s.url }).connect())!.chat('Write.', () => {}, { maxTokens: 50 })).toBe('')
+    expect(s.seen.filter((r) => r.path === '/v1/chat/completions')).toHaveLength(1)
+  })
   it('works with a server that has no /props or /tokenize: the usual context, counts estimated high', async () => {
     const s = await serve({ '/v1/models': json({ data: [{ id: 'mlx-community/Qwen3.8-27B-4bit' }] }), '/v1/chat/completions': stream(delta({ content: 'ok' })) })
     const llm = (await createExternalModel({ url: () => s.url }).connect())!
