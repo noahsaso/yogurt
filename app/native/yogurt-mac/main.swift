@@ -735,13 +735,17 @@ case "calendar-auth":
   out(["status": status()])
 case "calendars":
   needAccess()
-  out(store.calendars(for: .event).map { c in
-    var row = ["id": c.calendarIdentifier, "name": c.title, "source": c.source.title]
+  // typed step by step: as one expression Swift 6.2 gives up type-checking it
+  let rows: [[String: String]] = store.calendars(for: .event).map { (c: EKCalendar) -> [String: String] in
+    var row: [String: String] = ["id": c.calendarIdentifier, "name": c.title, "source": c.source.title]
     if let color = NSColor(cgColor: c.cgColor)?.usingColorSpace(.sRGB) {
-      row["color"] = String(format: "#%02X%02X%02X", Int((color.redComponent * 255).rounded()), Int((color.greenComponent * 255).rounded()), Int((color.blueComponent * 255).rounded()))
+      let r = Int((color.redComponent * 255).rounded()), g = Int((color.greenComponent * 255).rounded()), b = Int((color.blueComponent * 255).rounded())
+      row["color"] = String(format: "#%02X%02X%02X", r, g, b)
     }
     return row
-  }.sorted { ($0["source"]! + $0["name"]!) < ($1["source"]! + $1["name"]!) })
+  }
+  let key = { (row: [String: String]) -> String in (row["source"] ?? "") + (row["name"] ?? "") }
+  out(rows.sorted { key($0) < key($1) })
 case "events":
   needAccess()
   guard args.count >= 3 else { fail("events FROM TO") }
