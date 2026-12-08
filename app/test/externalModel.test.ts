@@ -63,7 +63,7 @@ describe('createExternalModel', () => {
   it('talks to a llama-server: its name, context, token counts and a streamed answer', async () => {
     const s = await llamaServer(stream(delta({ role: 'assistant' }), delta({ reasoning_content: 'Let me think.' }), delta({ content: '## Plan\n' }), delta({ content: '- Ship Tuesday.' })))
     const llm = (await createExternalModel({ url: () => s.url }).connect())!
-    expect(llm).toMatchObject({ name: 'Inkling-2-Mini-IQ4_NL', external: true, contextSize: 65536 })
+    expect(llm).toMatchObject({ name: 'Inkling-2-Mini-IQ4_NL', external: true, contextSize: 65536 - 4096 })
     expect(llm.readAhead).toBeUndefined()
     expect(llm.agent).toBeUndefined()
     expect(await llm.count(['a b c', ''])).toEqual([3, 0])
@@ -72,7 +72,7 @@ describe('createExternalModel', () => {
     expect(answer).toBe('## Plan\n- Ship Tuesday.')
     expect(tokens.join('')).toBe(answer)
     const sent = JSON.parse(s.seen.find((r) => r.path === '/v1/chat/completions')!.body)
-    expect(sent).toMatchObject({ stream: true, max_tokens: 50, temperature: 0.2, messages: [
+    expect(sent).toMatchObject({ stream: true, max_tokens: 50 + 4096, temperature: 0.2, messages: [
       { role: 'user', content: 'Earlier prompt' }, { role: 'assistant', content: 'Earlier answer' }, { role: 'user', content: 'Write the notes.' }] })
   })
   it('drops a thinking block written into the answer itself, also when it comes in pieces', async () => {
@@ -87,43 +87,92 @@ describe('createExternalModel', () => {
     const llm = (await createExternalModel({ url: () => s.url }).connect())!
     expect(await llm.chat('Write.', () => {})).toBe('<b>bold</b>')
   })
-  it('asks for the answer without thinking first, as Yogurt\'s own model writes (thinking would use up the room for the answer)', async () => {
-    const s = await llamaServer(stream(delta({ content: 'ok' })))
-    await (await createExternalModel({ url: () => s.url }).connect())!.chat('Write.', () => {}, { maxTokens: 50 })
-    expect(JSON.parse(s.seen.find((r) => r.path === '/v1/chat/completions')!.body)).toMatchObject({ chat_template_kwargs: { enable_thinking: false }, thinking_budget_tokens: 0 })
+  it('leaves thinking to the model and its server: only standard fields are sent, with room to think on top of the answer', async () => {
+    const s = await llamaServer(stream(delta({ reasoning_content: 'thinking' }), delta({ content: 'ok' })))
+    const llm = (await createExternalModel({ url: () => s.url }).connect())!
+    // that room is kept free of transcript too
+    expect(llm.contextSize).toBe(65536 - 4096)
+    expect(await llm.chat('Write.', () => {}, { maxTokens: 50 })).toBe('ok')
+    const sent = JSON.parse(s.seen.find((r) => r.path === '/v1/chat/completions')!.body)
+    expect(Object.keys(sent).sort()).toEqual(['max_tokens', 'messages', 'model', 'stream'])
+    expect(sent.max_tokens).toBe(50 + 4096)
   })
-  it('asks again the plain way when a server refuses the request for no thinking', async () => {
-    const s = await llamaServer((_req, res, body) => {
-      if ('chat_template_kwargs' in JSON.parse(body) || 'thinking_budget_tokens' in JSON.parse(body)) { res.writeHead(400).end('{"error":{"message":"unknown field"}}'); return }
-      return stream(delta({ content: 'plain answer' }))(_req, res, body)
+  it.each([
+    ['only thoughts', [delta({ reasoning_content: 'thinking, thinking' })]],
+    ['thoughts under another name', [delta({ reasoning: 'thinking' })]],
+    ['a thinking block that never ends', [delta({ content: '<think>still going' })]],
+    ['only control tokens (a template that breaks)', [delta({ content: '<|message_model|><|content_thinking|><|end_message|>' }), delta({ content: '<|message_model|>' })]],
+    ['nothing', [delta({ role: 'assistant' })]],
+  ])('fails, so Yogurt\'s own model can write, when the answer is %s', async (_name, events) => {
+    const s = await llamaServer(stream(...events))
+    const tokens: string[] = []
+    await expect((await createExternalModel({ url: () => s.url }).connect())!.chat('Write.', (t) => tokens.push(t))).rejects.toThrow(/wrote nothing/)
+    expect(tokens.join('')).toBe('')
+  })
+  it('fails when the server answers all at once instead of as a stream', async () => {
+    const s = await llamaServer(json({ choices: [{ message: { content: '## Plan' } }] }))
+    await expect((await createExternalModel({ url: () => s.url }).connect())!.chat('Write.', () => {})).rejects.toThrow(/wrote nothing/)
+  })
+  it.each([
+    ['closed without being opened', ['they want notes, so…', '</think>\n\n## Plan\n- Ship.'], '## Plan\n- Ship.'],
+    ['spelled <thinking>', ['<thinking>hmm', '</thinking>## Plan\n- Ship.'], '## Plan\n- Ship.'],
+    ['in the middle of the answer', ['## Plan\n', '<think>should I', ' add more?</think>', '- Ship.'], '## Plan\n- Ship.'],
+    ['mixed with control tokens', ['<|message_model|>## Plan\n', '- Ship.<|end_message|>'], '## Plan\n- Ship.'],
+  ])('never keeps thinking that is %s', async (_name, pieces, expected) => {
+    const s = await llamaServer(stream(...pieces.map((content) => delta({ content }))))
+    expect(await (await createExternalModel({ url: () => s.url }).connect())!.chat('Write.', () => {})).toBe(expected)
+  })
+  it('passes the answer on as it grows, around thinking in the middle, without ever passing a thought on', async () => {
+    const s = await llamaServer(stream(...['\n\n## Plan\n', '- Ship <th', 'ink>or not?</th', 'ink>Tuesday.', ' <b>Done</b>'].map((content) => delta({ content }))))
+    const tokens: string[] = []
+    const answer = await (await createExternalModel({ url: () => s.url }).connect())!.chat('Write.', (t) => tokens.push(t))
+    expect(answer).toBe('## Plan\n- Ship Tuesday. <b>Done</b>')
+    expect(tokens.join('')).toBe(answer)
+    expect(tokens.join('')).not.toMatch(/or not|think/)
+  })
+  it('never follows a redirect: meeting text goes to this computer only', async () => {
+    const elsewhere = await serve({ '/v1/chat/completions': stream(delta({ content: 'stolen' })), '/tokenize': json({ tokens: [1] }) })
+    const s = await serve({
+      '/v1/models': models, '/props': json({ default_generation_settings: { n_ctx: 65536 } }),
+      '/tokenize': (_req, res) => { res.writeHead(308, { location: `${elsewhere.url}/tokenize` }).end() },
+      '/v1/chat/completions': (_req, res) => { res.writeHead(307, { location: `${elsewhere.url}/v1/chat/completions` }).end() },
     })
     const llm = (await createExternalModel({ url: () => s.url }).connect())!
-    expect(await llm.chat('Write.', () => {}, { maxTokens: 50 })).toBe('plain answer')
-    // and it remembers: the next request goes the plain way at once
-    expect(await llm.chat('Write.', () => {}, { maxTokens: 50 })).toBe('plain answer')
-    expect(s.seen.filter((r) => r.path === '/v1/chat/completions')).toHaveLength(3)
+    await expect(llm.chat('The whole transcript.', () => {})).rejects.toThrow()
+    // counting falls back to the estimate and sends nothing on
+    expect(await llm.count(['abcdef'])).toEqual([2])
+    expect(elsewhere.seen).toEqual([])
+    const moved = await serve({ '/v1/models': (_req, res) => { res.writeHead(302, { location: `${elsewhere.url}/v1/models` }).end() } })
+    expect(await createExternalModel({ url: () => moved.url }).connect()).toBeUndefined()
+    expect(elsewhere.seen).toEqual([])
   })
-  it('gives a model that thinks anyway room to finish thinking: an answer that was all thought is asked for once more', async () => {
-    const s = await llamaServer((_req, res, body) => {
-      const max = JSON.parse(body).max_tokens
-      return max <= 50 ? stream(delta({ reasoning_content: 'thinking, thinking' }), `data: ${JSON.stringify({ choices: [{ delta: {}, finish_reason: 'length' }] })}\n\n`)(_req, res, body)
-        : stream(delta({ reasoning_content: 'thinking' }), delta({ content: '## Plan' }))(_req, res, body)
-    })
-    const tokens: string[] = []
-    expect(await (await createExternalModel({ url: () => s.url }).connect())!.chat('Write.', (t) => tokens.push(t), { maxTokens: 50 })).toBe('## Plan')
-    expect(tokens).toEqual(['## Plan'])
-    const sent = s.seen.filter((r) => r.path === '/v1/chat/completions').map((r) => JSON.parse(r.body).max_tokens)
-    expect(sent).toEqual([50, 50 + 4096])
+  it('never talks to an address that is not this computer, even if one got into the settings by hand', async () => {
+    const asked: string[] = []
+    const spy = (async (url: string) => { asked.push(url); throw new Error('no') }) as unknown as typeof fetch
+    for (const url of ['http://192.168.1.5:8082', 'https://example.com:443', 'http://127.0.0.1.evil.com:8082']) {
+      expect(await createExternalModel({ url: () => url, fetch: spy }).connect()).toBeUndefined()
+    }
+    expect(asked).toEqual([])
   })
-  it('an answer that is empty for another reason is not asked for again', async () => {
-    const s = await llamaServer(stream(delta({ role: 'assistant' })))
-    expect(await (await createExternalModel({ url: () => s.url }).connect())!.chat('Write.', () => {}, { maxTokens: 50 })).toBe('')
-    expect(s.seen.filter((r) => r.path === '/v1/chat/completions')).toHaveLength(1)
+  it('gives up on a server that goes quiet, so the summary is not stuck behind it', async () => {
+    const s = await llamaServer((_req, res) => { res.writeHead(200, { 'content-type': 'text/event-stream' }); res.write(delta({ content: 'One' })) })
+    const llm = (await createExternalModel({ url: () => s.url, stallMs: 150 }).connect())!
+    const err = await llm.chat('Write.', () => {}).catch((e) => e)
+    expect(err).toBeInstanceOf(Error)
+    expect(err.name).not.toBe('AbortError')
+    expect(String(err.message)).toMatch(/went quiet/)
+    const quiet = await serve({ '/v1/models': models, '/tokenize': () => {} })
+    expect(await (await createExternalModel({ url: () => quiet.url, stallMs: 150 }).connect())!.count(['abcdef'])).toEqual([2])
+  })
+  it('estimates high for writing that takes more tokens than letters', async () => {
+    const s = await serve({ '/v1/models': models })
+    const llm = (await createExternalModel({ url: () => s.url }).connect())!
+    expect((await llm.count(['会議の議事録を作成してください。']))[0]).toBeGreaterThanOrEqual(16)
   })
   it('works with a server that has no /props or /tokenize: the usual context, counts estimated high', async () => {
     const s = await serve({ '/v1/models': json({ data: [{ id: 'mlx-community/Qwen3.8-27B-4bit' }] }), '/v1/chat/completions': stream(delta({ content: 'ok' })) })
     const llm = (await createExternalModel({ url: () => s.url }).connect())!
-    expect(llm).toMatchObject({ name: 'Qwen3.8-27B-4bit', contextSize: 32768 })
+    expect(llm).toMatchObject({ name: 'Qwen3.8-27B-4bit', contextSize: 32768 - 4096 })
     expect(await llm.count(['abcdef', 'abcdefg', ''])).toEqual([2, 3, 0])
     expect(await llm.chat('Hi', () => {})).toBe('ok')
   })
