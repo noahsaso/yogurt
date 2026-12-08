@@ -991,7 +991,7 @@ app.whenReady().then(() => {
   // the meeting is read into the model as it happens, so its notes start within seconds of stopping
   const readAhead = hookReadAhead({
     // never while a model server writes the summaries: Yogurt's own model would load and read every meeting beside it
-    store, queue, model, live: () => readsAhead && !summaryServerSetting(loadSettings(settingsFile)), backlogMs: transcriptionBacklogMs, language: meetingLanguage, summaryInstructions: () => summaryInstructionsSetting(loadSettings(settingsFile)),
+    store, queue, model, live: readsAhead ? () => !summaryServerSetting(loadSettings(settingsFile)) : false, backlogMs: transcriptionBacklogMs, language: meetingLanguage, summaryInstructions: () => summaryInstructionsSetting(loadSettings(settingsFile)),
     transcribed: async (id) => { await recordingFinished(id); await transcriptFinished(id) }, onStart: onMeetingStart, onStop: onMeetingStop,
   })
   const folderSuggestions = createFolderSuggestions({ store, queue, model, changed: () => win?.webContents.send('folders:changed') })

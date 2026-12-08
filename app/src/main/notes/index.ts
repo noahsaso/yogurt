@@ -67,6 +67,8 @@ export function hookNotes(p: {
   /** who the notes had before a rewrite swapped new ones in: put back if the open note kept its own edits instead */
   const writingPeople = new Map<string, { stamp: string }>()
   const stampBefore = new Map<string, string | null>()
+  /** and which model had written them */
+  const writerBefore = new Map<string, string | null>()
   /** Latest editor revisions. Failed text survives route changes and renderer recreation, until saved or explicitly discarded. */
   const edits = new Map<string, Partial<Record<NoteSide, NoteSaveResult & { text?: string }>>>()
   const currentNotes = (id: string) => {
@@ -173,7 +175,8 @@ export function hookNotes(p: {
         if (wait <= 0) flush(); else timer = setTimeout(flush, wait)
       // parts summarised during the meeting are Yogurt's own model's: another model reads the meeting itself
       }, (part, of) => { if (!signal.aborted && !quiet) set(id, 'writing', '', { part, of }) }, llm.external ? [] : p.earlier?.(id))
-      const md = await run(llm).catch(async (e) => {
+      // a model server that writes nothing has failed as well
+      const md = await run(llm).then((text) => { if (llm.external && !text.trim()) throw new Error('the summary model server wrote nothing'); return text }).catch(async (e) => {
         if (!llm.external || signal.aborted) throw e
         console.warn('NOTES', `the summary model server failed while writing ${id}; Yogurt's own model writes it`, e instanceof Error ? e.message : e)
         if (timer) { clearTimeout(timer); timer = undefined }
@@ -190,6 +193,7 @@ export function hookNotes(p: {
         if (signal.aborted || live.has(id)) return
         if (now.edited || now.enhanced !== was.enhanced) { queueTitle(id); return }
         stampBefore.set(id, p.store.writtenWith(id))
+        writerBefore.set(id, p.store.writtenBy(id))
         p.store.setNotes(id, { enhanced: md, edited: false })
         p.store.setWrittenWith(id, used.stamp)
         p.store.setWrittenBy(id, nameOf(llm))
@@ -359,6 +363,8 @@ export function hookNotes(p: {
       if (!stampBefore.has(id)) return
       p.store.setWrittenWith(id, stampBefore.get(id)!)
       stampBefore.delete(id)
+      // and the text they kept is the earlier model's
+      if (writerBefore.has(id)) { p.store.setWrittenBy(id, writerBefore.get(id)!); writerBefore.delete(id) }
       p.send(view(id))
     },
     /**
@@ -370,7 +376,11 @@ export function hookNotes(p: {
       if (md.length > NOTES_MAX) return 'too-long'
       const status = live.get(id)?.status
       if (edits.get(id)?.[side]?.text !== undefined || (side === 'enhanced' && (status === 'waiting' || status === 'writing'))) return 'busy'
-      try { p.store.setNotes(id, side === 'mine' ? { mine: md } : { enhanced: md, edited: true }) } catch (e) { console.error('notes from another app were not saved', id, side, e); return 'failed' }
+      try {
+        p.store.setNotes(id, side === 'mine' ? { mine: md } : { enhanced: md, edited: true })
+        // a summary put there by another app was written by no model of ours
+        if (side === 'enhanced') p.store.setWrittenBy(id, null)
+      } catch (e) { console.error('notes from another app were not saved', id, side, e); return 'failed' }
       p.send(view(id))
       return 'saved'
     },

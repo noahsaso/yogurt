@@ -11,20 +11,50 @@ import type { Llm } from './enhance'
 /** "/x/Inkling-2-Mini-IQ4_NL.gguf" → "Inkling-2-Mini-IQ4_NL": what a summary says it was written by */
 export const modelLabel = (id: string): string => (id.split(/[\\/]/).pop() ?? '').replace(/\.gguf$/i, '').trim()
 
-/** counts without a tokenizer: high on purpose, so a meeting is split into parts rather than cut off */
-const estimate = (text: string) => Math.ceil(text.length / 3)
-const TOKENIZE_AT_ONCE = 8
-const THINK = '<think>'
 /**
- * Summaries are written straight away, as Yogurt's own model writes them: a model that thinks first spends the room
- * for the answer on thoughts nobody reads. Two spellings, for a llama-server's chat templates and its own budget.
+ * counts without a tokenizer: high on purpose, so a meeting is split into parts rather than cut off. By bytes, since
+ * writing outside the Latin alphabet takes about a token a character
  */
-const NO_THINKING = { chat_template_kwargs: { enable_thinking: false }, thinking_budget_tokens: 0 }
-/** extra tokens for a model that thinks whatever it is told */
+const estimate = (text: string) => Math.ceil(Buffer.byteLength(text, 'utf8') / 3)
+const TOKENIZE_AT_ONCE = 8
+/**
+ * Whether the model thinks before it answers is its server's business (a llama-server's --reasoning flags): asking it
+ * not to breaks some models' templates. So every answer gets this many tokens on top to think in, the context counts
+ * as that much smaller, and the thoughts themselves are never shown or kept.
+ */
 const THINKING_ROOM = 4096
+/** a server that says nothing for this long has stopped: a slow model reading a long meeting takes minutes, not this */
+const STALL_MS = 10 * 60_000
+const TOKENIZE_STALL_MS = 15_000
 
-export function createExternalModel(o: { /** the saved address ('' when none) */ url: () => string; fetch?: typeof fetch; /** how long it may take to say it is there */ timeoutMs?: number }) {
-  const get = o.fetch ?? fetch
+const TAGS = ['<think>', '</think>', '<thinking>', '</thinking>']
+/**
+ * The answer without what is not the answer: thinking blocks wherever they are (also one closed without being opened,
+ * which a template that opens it itself leaves behind, and one still open at the end), and control tokens like
+ * <|end_message|>. A last piece that may still turn into either is held back until more arrives.
+ */
+export function withoutThoughts(raw: string, done = false): string {
+  let s = raw.replace(/<(think|thinking)>[\s\S]*?<\/\1>/g, '')
+  const orphan = s.search(/<\/think(ing)?>/)
+  if (orphan !== -1) s = s.slice(orphan).replace(/^<\/think(ing)?>/, '')
+  s = s.replace(/<\/think(ing)?>/g, '')
+  const open = s.search(/<think(ing)?>/)
+  if (open !== -1) s = s.slice(0, open)
+  s = s.replace(/<\|[^|<>\n]{0,80}\|>/g, '')
+  if (!done) {
+    const tail = s.lastIndexOf('<')
+    if (tail !== -1 && s.length - tail <= 82) {
+      const rest = s.slice(tail)
+      if (TAGS.some((t) => t.startsWith(rest)) || /^<\|[^|<>\n]*\|?$/.test(rest)) s = s.slice(0, tail)
+    }
+  }
+  // never blank at the start, whatever was taken out before it: what is passed on stays the start of what follows
+  return s.replace(/^\s+/, '')
+}
+
+export function createExternalModel(o: { /** the saved address ('' when none) */ url: () => string; fetch?: typeof fetch; /** how long it may take to say it is there */ timeoutMs?: number; /** how long it may say nothing while writing */ stallMs?: number }) {
+  // a redirect is never followed: whatever answers on that port must not pass meeting text on to another computer
+  const get: typeof fetch = (url, init) => (o.fetch ?? fetch)(url, { ...init, redirect: 'error' })
   const address = () => cleanSummaryServer(o.url()) || ''
 
   /** the model it has loaded, when it answers in time */
@@ -53,15 +83,13 @@ export function createExternalModel(o: { /** the saved address ('' when none) */
       if (!base) return undefined
       const id = await modelOf(base, signal)
       if (!id) return undefined
-      const contextSize = await contextOf(base, signal)
+      const contextSize = Math.max(2048, (await contextOf(base, signal)) - THINKING_ROOM)
       let tokenizes = true
-      /** the server refused our extra fields: only the standard ones from then on */
-      let plain = false
       const countOne = async (text: string): Promise<number> => {
         if (!text) return 0
         if (tokenizes) {
           try {
-            const r = await get(`${base}/tokenize`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ content: text }), signal })
+            const r = await get(`${base}/tokenize`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ content: text }), signal: AbortSignal.any([AbortSignal.timeout(Math.min(o.stallMs ?? TOKENIZE_STALL_MS, TOKENIZE_STALL_MS)), ...(signal ? [signal] : [])]) })
             const tokens = r.ok ? ((await r.json()) as { tokens?: unknown }).tokens : undefined
             if (Array.isArray(tokens)) return tokens.length
           } catch { signal?.throwIfAborted() }
@@ -79,35 +107,29 @@ export function createExternalModel(o: { /** the saved address ('' when none) */
           return out
         },
         async chat(prompt, onToken, opts) {
+          signal?.throwIfAborted()
           const messages = [...(opts?.before ?? []).map((content, i) => ({ role: i % 2 ? 'assistant' : 'user', content })), { role: 'user', content: prompt }]
-          /** one request: what it answered, and whether it thought (thinking is never shown or kept) */
-          const ask = async (maxTokens: number | undefined): Promise<{ answer: string; thought: boolean }> => {
+          // ours stops it when it goes quiet; the job's when the job is cancelled
+          const stalled = new AbortController()
+          const quiet = () => setTimeout(() => stalled.abort(), o.stallMs ?? STALL_MS)
+          let timer = quiet()
+          const wrap = (e: unknown): never => {
             signal?.throwIfAborted()
-            const body = { model: id, messages, stream: true, ...(maxTokens ? { max_tokens: maxTokens } : {}), ...(opts?.temperature !== undefined ? { temperature: opts.temperature } : {}), ...(plain ? {} : NO_THINKING) }
-            const r = await get(`${base}/v1/chat/completions`, { method: 'POST', headers: { 'content-type': 'application/json' }, signal, body: JSON.stringify(body) })
-            // a server that takes only the standard fields: asked again without ours, and from then on
-            if (r.status === 400 && !plain) { plain = true; await r.body?.cancel().catch(() => {}); return ask(maxTokens) }
+            throw stalled.signal.aborted ? new Error('the summary model server went quiet') : e
+          }
+          try {
+            const r = await get(`${base}/v1/chat/completions`, { method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.any([stalled.signal, ...(signal ? [signal] : [])]),
+              body: JSON.stringify({ model: id, messages, stream: true, ...(opts?.maxTokens ? { max_tokens: opts.maxTokens + THINKING_ROOM } : {}), ...(opts?.temperature !== undefined ? { temperature: opts.temperature } : {}) }) }).catch(wrap)
             if (!r.ok || !r.body) throw new Error(`the summary model server answered ${r.status}`)
-            let answer = '', thought = false
-            /** the start of the answer, held back until it is clear whether it opens with a thinking block */
-            let held: string | null = ''
+            /** the answer as the server sent it, and what of it was passed on (always the start of the answer as it is known so far) */
+            let raw = '', shown = ''
             const take = (text: string) => {
-              if (held === null) { answer += text; onToken(text); return }
-              held += text
-              const start = held.trimStart()
-              if (THINK.startsWith(start.slice(0, THINK.length)) && start.length < THINK.length) return
-              if (start.startsWith(THINK)) {
-                thought = true
-                const end = start.indexOf('</think>')
-                if (end === -1) return
-                const rest = start.slice(end + '</think>'.length).trimStart()
-                held = null
-                if (rest) { answer += rest; onToken(rest) }
-                return
-              }
-              const all = held
-              held = null
-              answer += all; onToken(all)
+              raw += text
+              const clean = withoutThoughts(raw)
+              // thinking found only after some of it was passed on (closed without being opened): nothing more is shown, the answer kept is right
+              if (!clean.startsWith(shown)) return
+              const more = clean.slice(shown.length)
+              if (more) { shown = clean; onToken(more) }
             }
             const reader = r.body.getReader(), decoder = new TextDecoder()
             let buffer = ''
@@ -115,30 +137,28 @@ export function createExternalModel(o: { /** the saved address ('' when none) */
               if (!l.startsWith('data:')) return
               const data = l.slice(5).trim()
               if (!data || data === '[DONE]') return
-              let event: { choices?: Array<{ delta?: { content?: unknown; reasoning_content?: unknown } }>; error?: { message?: unknown } }
+              let event: { choices?: Array<{ delta?: { content?: unknown } }>; error?: { message?: unknown } }
               try { event = JSON.parse(data) } catch { return }
               if (event.error) throw new Error(`the summary model server failed: ${String(event.error.message ?? 'unknown error')}`)
-              const d = event.choices?.[0]?.delta
-              if (typeof d?.reasoning_content === 'string' && d.reasoning_content) thought = true
-              if (typeof d?.content === 'string' && d.content) take(d.content)
+              const text = event.choices?.[0]?.delta?.content
+              if (typeof text === 'string' && text) take(text)
             }
             for (;;) {
-              const { done, value } = await reader.read()
+              const { done, value } = await reader.read().catch(wrap)
               if (done) break
+              clearTimeout(timer); timer = quiet()
               buffer += decoder.decode(value, { stream: true })
               let at: number
               while ((at = buffer.indexOf('\n')) !== -1) { line(buffer.slice(0, at).replace(/\r$/, '')); buffer = buffer.slice(at + 1) }
             }
             line(buffer)
             signal?.throwIfAborted()
-            // an answer that only looked like the start of a thinking block is kept; one that stopped inside it says nothing
-            if (held && !held.trimStart().startsWith(THINK)) { const all = held; held = null; answer += all; onToken(all) }
-            return { answer, thought }
-          }
-          const first = await ask(opts?.maxTokens)
-          // it thought all the same and the room for the answer went to that: once more, with room to finish thinking
-          if (!first.answer && first.thought && opts?.maxTokens) return (await ask(opts.maxTokens + THINKING_ROOM)).answer
-          return first.answer
+            const answer = withoutThoughts(raw, true)
+            // all thought, a template that broke, an answer that was no stream: Yogurt's own model writes instead
+            if (!answer.trim()) throw new Error('the summary model server wrote nothing')
+            if (answer.startsWith(shown) && answer.length > shown.length) onToken(answer.slice(shown.length))
+            return answer
+          } finally { clearTimeout(timer) }
         },
       }
     },

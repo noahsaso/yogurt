@@ -852,8 +852,10 @@ describe('a model server for summaries', () => {
     expect(s.builtIn.asked).toBe(1)
     // the half-written draft left the screen before the other model started
     const half = s.sent.findIndex((v) => v.draft.includes('Half'))
-    if (half !== -1) expect(s.sent.slice(half + 1).some((v) => v.status === 'writing' && v.draft === '')).toBe(true)
-    expect(s.sent.at(-1)?.draft).toBe('')
+    expect(half).not.toBe(-1)
+    const cleared = s.sent.findIndex((v, i) => i > half && v.status === 'writing' && v.draft === '')
+    expect(cleared).toBeGreaterThan(half)
+    expect(s.sent.slice(cleared).some((v) => v.draft.includes('Half'))).toBe(false)
   })
   it("never turns to Yogurt's own model when the write was cancelled", async () => {
     let s!: ReturnType<typeof setup>
@@ -865,6 +867,38 @@ describe('a model server for summaries', () => {
     expect(s.builtIn.asked).toBe(0)
     expect(s.store.notes(s.m.id).enhanced).toBeNull()
     expect(s.notes.view(s.m.id).writtenBy).toBeUndefined()
+  })
+  it("is written by Yogurt's own model when the server writes nothing", async () => {
+    const ext = server(async () => '  \n')
+    const s = setup({ external: { connect: async () => ext.llm }, modelName: () => 'Gemma 4 26B' })
+    s.stop(); s.transcribed(); await s.notes.written(s.m.id)
+    expect(s.store.notes(s.m.id).enhanced).toContain('## Plan')
+    expect(s.notes.view(s.m.id)).toMatchObject({ status: 'done', writtenBy: 'Gemma 4 26B' })
+  })
+  it('a summary another app put there is not said to be written by a model', async () => {
+    const ext = server(async (_p, onToken) => { onToken(NOTES); return NOTES })
+    const s = setup({ external: { connect: async () => ext.llm } })
+    s.stop(); s.transcribed(); await s.notes.written(s.m.id)
+    expect(s.notes.view(s.m.id).writtenBy).toBe('Inkling-2-Mini-IQ4_NL')
+    expect(s.notes.replace(s.m.id, 'mine', 'theirs')).toBe('saved')
+    expect(s.notes.view(s.m.id).writtenBy).toBe('Inkling-2-Mini-IQ4_NL')
+    expect(s.notes.replace(s.m.id, 'enhanced', '## From another app')).toBe('saved')
+    expect(s.notes.view(s.m.id).writtenBy).toBeUndefined()
+  })
+  it('an open note that kept its own text over a rewrite still names the model that wrote that text', async () => {
+    let connected: Llm | undefined
+    const ext = server(async (_p, onToken) => { onToken(NOTES); return NOTES })
+    const s = setup({ external: { connect: async () => connected }, modelName: () => 'Gemma 4 26B' })
+    s.stop(); s.transcribed(); await until(() => expect(s.store.notes(s.m.id).enhanced).not.toBeNull())
+    expect(s.notes.view(s.m.id).writtenBy).toBe('Gemma 4 26B')
+    connected = ext.llm
+    s.store.updateMeeting(s.m.id, { attendees: [{ name: 'Ann Lee', email: null }] })
+    s.notes.applyPeople(s.m.id)
+    await until(() => expect(ext.prompts).toHaveLength(1))
+    await until(() => expect(s.notes.view(s.m.id).writtenBy).toBe('Inkling-2-Mini-IQ4_NL'))
+    s.notes.keptEdits(s.m.id)
+    s.notes.setEnhanced(s.m.id, '## Theirs, from before')
+    expect(s.notes.view(s.m.id).writtenBy).toBe('Gemma 4 26B')
   })
   it('with no server set up, the note still says which model wrote it', async () => {
     const s = setup({ modelName: () => 'Gemma 4 26B' })
