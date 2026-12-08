@@ -127,3 +127,21 @@ describe('othersIn: everyone seen in the call but the person using Yogurt', () =
     expect(othersIn(run(0, 1000, { participants: ['Alex Morgan', 'Dana Smith'] }), { myNames: ['Alex Morgan'] })).toEqual(['Dana Smith'])
   })
 })
+
+describe('my own name in the call is longer than the one Yogurt knows', () => {
+  // Settings and the Mac say "Alex"; the call app shows "Alex Morgan" and does not mark which tile is mine
+  const group = { participants: ['Alex Morgan', 'Dana Smith', 'Kim Lee'], me: null }
+  it('is still me when one person in the call has that first name: never a name for the other side, never an attendee', () => {
+    expect(nameFor({ startMs: 1000, endMs: 5000 }, run(0, 10_000, { ...group, speaking: ['Alex Morgan'] }), { myNames: ['Alex'] })).toBeNull()
+    expect(nameFor({ startMs: 1000, endMs: 5000 }, run(0, 10_000, { ...group, speaking: ['Alex Morgan', 'Dana Smith'] }), { myNames: ['Alex'] })).toBe('Dana Smith')
+    expect(othersIn(run(0, 10_000, { ...group, speaking: [] }), { myNames: ['Alex'] })).toEqual(['Dana Smith', 'Kim Lee'])
+  })
+  it('is not assumed when two people in the call have that first name, or the name only starts the same', () => {
+    const two = { participants: ['Alex Morgan', 'Alex Stone', 'Dana Smith'], me: null }
+    expect(nameFor({ startMs: 1000, endMs: 5000 }, run(0, 10_000, { ...two, speaking: ['Alex Stone'] }), { myNames: ['Alex'] })).toBe('Alex Stone')
+    expect(nameFor({ startMs: 1000, endMs: 5000 }, run(0, 10_000, { participants: ['Alexander Hall', 'Dana Smith', 'Kim Lee'], me: null, speaking: ['Alexander Hall'] }), { myNames: ['Alex'] })).toBe('Alexander Hall')
+  })
+  it('is not assumed when the call app marks another tile as mine', () => {
+    expect(nameFor({ startMs: 1000, endMs: 5000 }, run(0, 10_000, { participants: ['Alex Morgan', 'Sam Park', 'Dana Smith'], me: 'Sam Park', speaking: ['Alex Morgan'] }), { myNames: ['Alex'] })).toBe('Alex Morgan')
+  })
+})
