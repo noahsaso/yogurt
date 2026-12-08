@@ -491,18 +491,32 @@ function AppLanguage({ language, systemLocale, onChange }: { language: string; s
   )
 }
 
-/** How the person wants every summary written: free text the notes model follows, saved when the field is left. */
+/**
+ * How the person wants every summary written: free text the notes model follows. Saved when the field is left, soon
+ * after typing stops, and when Settings goes off screen with the caret still in it (a shortcut to another page, a quit).
+ */
 function SummaryInstructions() {
   const [saved, setSaved] = useState<string>()
   const [text, setText] = useState('')
+  /** what is typed and what main last kept, for the saves that run outside a render (the timer, leaving the page) */
+  const latest = useRef({ text: '', saved: undefined as string | undefined })
+  latest.current = { text, saved }
   useEffect(() => { void window.yogurt.settings.get().then((s) => { setSaved(s.summaryInstructions); setText(s.summaryInstructions) }) }, [])
-  const save = async () => {
-    if (saved === undefined || text === saved) return
-    // what main kept (trimmed, within the limit) is what the field shows
-    const kept = await window.yogurt.settings.setSummaryInstructions(text)
+  // tidy: the field then shows the text as main kept it (trimmed, within the limit); never while typing goes on
+  const save = async (tidy: boolean) => {
+    const typed = latest.current.text
+    if (latest.current.saved === undefined || typed.trim() === latest.current.saved) { if (tidy && latest.current.saved !== undefined) setText(latest.current.saved); return }
+    const kept = await window.yogurt.settings.setSummaryInstructions(typed)
     if (kept === undefined) return
-    setSaved(kept); setText(kept)
+    setSaved(kept)
+    if (tidy && latest.current.text === typed) setText(kept)
   }
+  useEffect(() => {
+    if (saved === undefined || text.trim() === saved) return
+    const timer = setTimeout(() => void save(false), 800)
+    return () => clearTimeout(timer)
+  }, [text, saved])
+  useEffect(() => () => { void save(false) }, [])
   return (
     <LoadingContent pending={saved === undefined}><div className="settings-row">
       <div className="settings-row-copy">
@@ -511,7 +525,7 @@ function SummaryInstructions() {
         <textarea id="settings-summary-instructions" data-testid="settings-summary-instructions" aria-describedby="settings-summary-instructions-description"
           rows={4} maxLength={SUMMARY_INSTRUCTIONS_MAX} spellCheck disabled={saved === undefined} value={text}
           placeholder={t('Like: more detail, a section for each topic, next steps with context')}
-          onChange={(e) => setText(e.target.value)} onBlur={() => void save()} className="settings-instructions-field" />
+          onChange={(e) => setText(e.target.value)} onBlur={() => void save(true)} className="settings-instructions-field" />
       </div>
     </div></LoadingContent>
   )

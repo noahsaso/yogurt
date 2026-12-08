@@ -597,15 +597,32 @@ describe('saved summary instructions', () => {
     expect(both).toContain('take precedence over the defaults and the standing instructions above')
     expect(both.endsWith('"shorter"')).toBe(true)
   })
-  it('keeps free-form notes and lets the instructions rule out next steps', async () => {
+  it('keeps the notes in the shape the instructions asked for, lead-in and sign-off aside', async () => {
+    const body = 'What we agreed, in short.\n- Ship on Tuesday.\nPricing stays open until the review.'
+    const llm: Llm = { contextSize: 32000, count: async xs => xs.map(words), chat: async () => `Here are the notes:\n${body}\nLet me know if you need anything else.` }
+    const result = await enhance({ meeting: { title: 'Plan', attendees: [] }, mine: '', segments: [seg('me', 0, 'Release on Tuesday.')], language: 'en', instructions: 'A paragraph, a bullet, a paragraph.' }, llm, () => {})
+    expect(result).toBe(body)
+  })
+  it.each([
+    ['a checklist', '## Plan\n- Ship Tuesday.\n## Next steps\n- [ ] Maya: send the plan'],
+    ['bold without the colon inside', '## Plan\n- Ship Tuesday.\n## Next steps\n- **Send the plan** (Maya)\n  - Needed before the review.'],
+    ['prose', 'We ship Tuesday.\nMaya will send the plan.'],
+    ['another language', '## Plan\n- Dienstag.\n## Nächste Schritte\n- Maya — Plan senden'],
+  ])('never asks again for next steps in the built-in format when instructions are saved: %s', async (_name, reply) => {
     const prompts: string[] = []
     const llm: Llm = { contextSize: 32000, count: async xs => xs.map(words),
-      chat: async prompt => { prompts.push(prompt); return prompt.startsWith('Now') ? 'NONE' : 'A paragraph.\nAnother.' } }
-    const result = await enhance({ meeting: { title: 'Plan', attendees: [] }, mine: '', segments: [seg('me', 0, 'Release on Tuesday.')], language: 'en', instructions: 'Two paragraphs, no next steps.' }, llm, () => {})
-    expect(result).toBe('A paragraph.\nAnother.')
-    expect(prompts[0]).toContain('<instructions>\nTwo paragraphs, no next steps.\n</instructions>')
-    expect(prompts[1]).toContain('<instructions>\nTwo paragraphs, no next steps.\n</instructions>')
-    expect(prompts[1]).toContain('answer only NONE')
+      chat: async prompt => { prompts.push(prompt); return prompt.startsWith('Now') ? '## Next steps\n- **Maya:** Send the plan.' : reply } }
+    const result = await enhance({ meeting: { title: 'Plan', attendees: [] }, mine: '', segments: [seg('me', 0, 'Release on Tuesday.')], language: 'en', instructions: 'My own format.' }, llm, () => {})
+    expect(result).toBe(reply)
+    expect(prompts).toHaveLength(1)
+  })
+  it('still asks for missing next steps when only a rewrite note is given', async () => {
+    const prompts: string[] = []
+    const llm: Llm = { contextSize: 32000, count: async xs => xs.map(words),
+      chat: async prompt => { prompts.push(prompt); return prompt.startsWith('Now') ? '## Next steps\n- **Maya:** Send the plan.' : '## Plan\n- Ship Tuesday.' } }
+    const result = await enhance({ meeting: { title: 'Plan', attendees: [] }, mine: '', segments: [seg('me', 0, 'Release on Tuesday.')], language: 'en', note: 'shorter' }, llm, () => {})
+    expect(prompts).toHaveLength(2)
+    expect(result).toBe('## Plan\n- Ship Tuesday.\n## Next steps\n- **Maya:** Send the plan.')
   })
   it('counts the instructions against the context, writing a meeting that no longer fits from parts', async () => {
     const segments = Array.from({ length: 40 }, (_, i) => seg(i % 2 ? 'them' : 'me', i * 1000, 'We agreed to ship the release on Tuesday after the pricing review.'))
@@ -628,5 +645,7 @@ describe('saved summary instructions', () => {
     expect(cleanSummaryInstructions(7)).toBeUndefined()
     expect(cleanSummaryInstructions('  a\r\nb  ')).toBe('a\nb')
     expect(cleanSummaryInstructions('x'.repeat(2500))).toHaveLength(2000)
+    // an emoji on the limit is left out whole, never cut in half
+    expect(cleanSummaryInstructions('x'.repeat(1999) + '😀')).toBe('x'.repeat(1999))
   })
 })
