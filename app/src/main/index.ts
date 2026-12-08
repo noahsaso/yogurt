@@ -36,7 +36,7 @@ import { pathToFileURL } from 'node:url'
 import { isFake, modelsFolder, userDataDir } from './paths'
 import { ensureDesktopEntry } from './linuxDesktopEntry'
 import { logToFile } from './log'
-import { beginReminderOnboarding, meetingRemindersSetting, detectsMeetings, includesRecordingCredit, tellsSpeakersApart, loadSettings, localeOf, keepsRecording, recordingReminderOn, spokenSetting, stopsWhenCallEnds, updateSettings, migrateVisibility, visibilityOf, summaryLanguageSetting } from './settings'
+import { callNamesSetting, learnCallName, beginReminderOnboarding, meetingRemindersSetting, detectsMeetings, includesRecordingCredit, tellsSpeakersApart, loadSettings, localeOf, keepsRecording, recordingReminderOn, spokenSetting, stopsWhenCallEnds, updateSettings, migrateVisibility, visibilityOf, summaryLanguageSetting } from './settings'
 import { CALL_GONE_MS, micPids, useCallApps, watchEveryMs, type MicApp } from './detect'
 import { systemLocale } from './locale'
 import { onLanguage, setLanguage, t } from '../shared/i18n'
@@ -847,7 +847,7 @@ app.whenReady().then(() => {
   app.on('will-quit', () => dictation.stop())
   // names from the call: the call app is read while a meeting records, and each line of the other side gets the name talking then
   const callNames = hookCallNames({
-    store, watch: !caps.callNames ? () => ({ stop() {} }) : isFake() ? fakeCallWatch : helperWatch(helperPath), myNames: () => [me(), macName()],
+    store, watch: !caps.callNames ? () => ({ stop() {} }) : isFake() ? fakeCallWatch : helperWatch(helperPath), myNames: () => [me(), macName(), ...callNamesSetting(loadSettings(settingsFile))], learned: (name) => learnCallName(settingsFile, name),
     transcribed: async (id) => { await recordingFinished(id); await transcriptFinished(id) },
     // people seen in the call joined the meeting: unedited notes already written get written again for them
     changed: (id) => { win?.webContents.send('transcript:speakers', id); sendWidgetTranscript('transcript:speakers', id); win?.webContents.send('meetings:changed'); notes.applyPeople(id) },

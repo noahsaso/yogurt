@@ -1035,5 +1035,7 @@
   "Next page": "Susunod na pahina",
   "Clear {filter}": "I-clear ang {filter}",
   "{label}: {value}": "{label}: {value}",
-  "Right {key}": "Kanang {key}"
+  "Right {key}": "Kanang {key}",
+  "Other names in calls": "Iba pang pangalan sa mga tawag",
+  "Names call apps show for you, separated by commas. Yogurt adds one when your microphone shows it is you, and never gives these names to someone else.": "Mga pangalang ipinapakita ng mga call app para sa iyo, pinaghihiwalay ng kuwit. Nagdaragdag ang Yogurt ng isa kapag ipinapakita ng mikropono mo na ikaw iyon, at hindi kailanman ibinibigay ang mga pangalang ito sa iba."
 }

@@ -1050,5 +1050,7 @@
   "Next page": "Seuraava sivu",
   "Clear {filter}": "Tyhjennä {filter}",
   "{label}: {value}": "{label}: {value}",
-  "Right {key}": "Oikea {key}"
+  "Right {key}": "Oikea {key}",
+  "Other names in calls": "Muut nimet puheluissa",
+  "Names call apps show for you, separated by commas. Yogurt adds one when your microphone shows it is you, and never gives these names to someone else.": "Nimet, joilla puhelusovellukset näyttävät sinut, pilkuilla eroteltuina. Yogurt lisää nimen, kun mikrofonisi osoittaa, että se olet sinä, eikä koskaan anna näitä nimiä kenellekään muulle."
 }

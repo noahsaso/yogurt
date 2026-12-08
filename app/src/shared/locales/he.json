@@ -1056,5 +1056,7 @@
   "Next page": "העמוד הבא",
   "Clear {filter}": "ניקוי {filter}",
   "{label}: {value}": "{label}: {value}",
-  "Right {key}": "{key} ימני"
+  "Right {key}": "{key} ימני",
+  "Other names in calls": "שמות נוספים בשיחות",
+  "Names call apps show for you, separated by commas. Yogurt adds one when your microphone shows it is you, and never gives these names to someone else.": "שמות שאפליקציות שיחות מציגות עבורך, מופרדים בפסיקים. Yogurt מוסיף שם כשהמיקרופון שלך מראה שזה אתה, ולעולם אינו נותן את השמות האלה למישהו אחר."
 }

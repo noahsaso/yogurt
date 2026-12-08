@@ -987,5 +987,7 @@
   "Next page": "หน้าถัดไป",
   "Clear {filter}": "ล้าง{filter}",
   "{label}: {value}": "{label}: {value}",
-  "Right {key}": "{key} ขวา"
+  "Right {key}": "{key} ขวา",
+  "Other names in calls": "ชื่ออื่นในการโทร",
+  "Names call apps show for you, separated by commas. Yogurt adds one when your microphone shows it is you, and never gives these names to someone else.": "ชื่อที่แอปโทรแสดงสำหรับคุณ คั่นด้วยเครื่องหมายจุลภาค Yogurt จะเพิ่มชื่อเมื่อไมโครโฟนของคุณแสดงว่าเป็นคุณ และจะไม่ใช้ชื่อเหล่านี้กับคนอื่นเลย"
 }

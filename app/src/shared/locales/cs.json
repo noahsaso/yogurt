@@ -1085,5 +1085,7 @@
   "Next page": "Další stránka",
   "Clear {filter}": "Vymazat {filter}",
   "{label}: {value}": "{label}: {value}",
-  "Right {key}": "Pravý {key}"
+  "Right {key}": "Pravý {key}",
+  "Other names in calls": "Další jména v hovorech",
+  "Names call apps show for you, separated by commas. Yogurt adds one when your microphone shows it is you, and never gives these names to someone else.": "Jména, pod kterými vás zobrazují aplikace pro hovory, oddělená čárkami. Yogurt přidá jméno, když podle mikrofonu pozná, že jste to vy, a tato jména nikdy nepřiřadí nikomu jinému."
 }

@@ -987,5 +987,7 @@
   "Next page": "次のページ",
   "Clear {filter}": "{filter}をクリア",
   "{label}: {value}": "{label}：{value}",
-  "Right {key}": "右{key}"
+  "Right {key}": "右{key}",
+  "Other names in calls": "通話でのほかの名前",
+  "Names call apps show for you, separated by commas. Yogurt adds one when your microphone shows it is you, and never gives these names to someone else.": "通話アプリであなたに表示される名前をカンマで区切って入力します。マイクからあなただとわかったとき、Yogurt が名前を追加します。これらの名前がほかの人に付くことはありません。"
 }

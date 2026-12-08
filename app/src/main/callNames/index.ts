@@ -1,7 +1,7 @@
 import type { RecordingStart } from '../meeting'
 import type { Meeting, Store } from '../store'
 import { matchingEmailAttendee, personEmail } from '../../shared/people'
-import { markedOther, nameFor, norm, othersIn, type CallSample } from './attribute'
+import { markedOther, nameFor, norm, othersIn, ownName, OWN_NAME_MARKS, type CallSample } from './attribute'
 import { readCall, summarize, type AxWindow, type CallKind } from './parse'
 
 /**
@@ -53,6 +53,8 @@ export function kindFor(appId: string, windows: Array<{ title?: string }>, callA
 export const WATCH_EVERY_MS = 400
 /** the apps mark the person talking about this late (Zoom: about 0.75 to 1.2 s after they start) */
 const APP_LAG_MS = 750
+/** my own name in the call is worked out again every this many readings while a meeting records */
+const OWN_EVERY = 20
 /** no reading for this long while recording: the reader is stuck (seen once, 11 minutes of Them), so it starts again.
  * A slow window gets longer: three times the reader's own pace, and twice as long after each start, since the reader
  * waits as long as a reading took and a fresh one killed at 5 s never sends one (#83: a Teams reading took 10 s). */
@@ -68,13 +70,15 @@ const LOGGED_CHANGES = 30
 const LOOK_BACK_MS = 2 * 60_000
 
 type Sample = Omit<CallSample, 'ms'> & { t: number }
-type Session = { app: string | null; ids: string[]; pids?: number[]; heardAt: number; quietMs: number; restarts: number; samples: Sample[]; priorLines: Set<number>; watch?: { stop(): void }; everyApp: boolean; offset?: number; startedAt: number; pictured: boolean; missPictured?: boolean; picturedPeople?: boolean; picturedTalking?: boolean; picturedUnmarked?: boolean; errors: Set<string>; last: string; logged: number; /** a call window with people was read (Zoom, Teams) */ windowSeen?: CallKind; /** since when the readings say that window is gone, and the last one that said so */ goneSince?: number; goneAt?: number }
+type Session = { own?: string; ownAt?: number; app: string | null; ids: string[]; pids?: number[]; heardAt: number; quietMs: number; restarts: number; samples: Sample[]; priorLines: Set<number>; watch?: { stop(): void }; everyApp: boolean; offset?: number; startedAt: number; pictured: boolean; missPictured?: boolean; picturedPeople?: boolean; picturedTalking?: boolean; picturedUnmarked?: boolean; errors: Set<string>; last: string; logged: number; /** a call window with people was read (Zoom, Teams) */ windowSeen?: CallKind; /** since when the readings say that window is gone, and the last one that said so */ goneSince?: number; goneAt?: number }
 
 export function hookCallNames(p: {
   store: Pick<Store, 'meeting' | 'segments' | 'setSegmentSpeakers' | 'updateMeeting' | 'saveRecordingSpeakers' | 'recordingSpeakers' | 'hasPersonDisplayName'>
   watch: Watch
   /** the person's own names (Settings, the Mac's full name): never given to the other side */
   myNames: () => string[]
+  /** a name the call showed for the person themselves, told from their microphone after a meeting: kept for the next call */
+  learned?: (name: string) => void
   /** the meeting's transcript is all saved */
   transcribed: (id: string) => Promise<void>
   /** lines got their names after the meeting: the window reads them again */
@@ -107,6 +111,22 @@ export function hookCallNames(p: {
   const windowBack = (s: Session) => {
     if (s.goneSince !== undefined) log(`call names: the ${s.windowSeen} call window is back after ${Math.round((now() - s.goneSince) / 1000)} s`)
     s.goneSince = undefined; s.goneAt = undefined
+  }
+
+  /**
+   * My own name in this call when the app does not say and it is none Yogurt knows: the one marked talking while only
+   * my microphone heard anything (attribute.ts ownName). enough: how many such readings it takes.
+   */
+  const ownIn = (id: string, tl: CallSample[], enough?: number): string | null => {
+    if (tl.some((x) => x.me != null)) return null
+    const lines = p.store.segments(id, { hidden: true })
+    // a line of mine that was only the other side coming out of the speakers (hidden) says nothing about when I talked
+    return ownName(tl, lines.filter((x) => x.track === 'me' && !x.hidden), lines.filter((x) => x.track === 'them'), enough)
+  }
+  /** the same while the meeting records, looked at again once enough more readings are in */
+  const ownNow = (id: string, s: Session): string[] => {
+    if (s.samples.length - (s.ownAt ?? -OWN_EVERY) >= OWN_EVERY) { s.ownAt = s.samples.length; s.own = ownIn(id, timeline(s)) ?? s.own }
+    return s.own ? [s.own] : []
   }
 
   const onLine = (id: string, s: Session, l: WatchLine) => {
@@ -233,7 +253,14 @@ export function hookCallNames(p: {
       const tl = timeline(s)
       if (m.transcriptionDeferred) p.store.saveRecordingSpeakers(m.id, tl)
       const cur = p.store.meeting(m.id)
-      const o = { myNames: [...p.myNames(), cur?.ownEmail ?? ''] }
+      const mine = [...p.myNames(), cur?.ownEmail ?? '']
+      const own = ownIn(m.id, tl)
+      const o = { myNames: own ? [...mine, own] : mine }
+      if (own && !mine.some((k) => k && norm(k) === norm(own))) {
+        log('call names: my own name in the call told from the microphone')
+        // kept only on twice the evidence: a wrong name here would hide that person in every later call
+        if (ownIn(m.id, tl, 2 * OWN_NAME_MARKS) === own) p.learned?.(own)
+      }
       // every line of the other side again, now that the whole call is known
       const lines = p.store.segments(m.id, { hidden: true }).filter((x) => x.track === 'them' && !s.priorLines.has(x.id))
       const names = lines.map((x) => ({ id: x.id, speaker: nameFor(x, tl, o) }))
@@ -307,7 +334,7 @@ export function hookCallNames(p: {
     /** the name for a line of the other side just heard, or null for Them */
     nameFor(meetingId: string, startMs: number, endMs: number): string | null {
       const s = sessions.get(meetingId)
-      return s?.samples.length ? nameFor({ startMs, endMs }, timeline(s), { myNames: p.myNames() }) : null
+      return s?.samples.length ? nameFor({ startMs, endMs }, timeline(s), { myNames: [...p.myNames(), ...ownNow(meetingId, s)] }) : null
     },
     /**
      * The meeting's call window (watch.ts ends the call when it has been gone a while): null until one with people was

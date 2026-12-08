@@ -987,5 +987,7 @@
   "Next page": "下一页",
   "Clear {filter}": "清除{filter}",
   "{label}: {value}": "{label}：{value}",
-  "Right {key}": "右{key}"
+  "Right {key}": "右{key}",
+  "Other names in calls": "通话中的其他名字",
+  "Names call apps show for you, separated by commas. Yogurt adds one when your microphone shows it is you, and never gives these names to someone else.": "通话应用为你显示的名字,用逗号分隔。当麦克风表明那就是你时,Yogurt 会添加一个名字,并且绝不会把这些名字给别人。"
 }

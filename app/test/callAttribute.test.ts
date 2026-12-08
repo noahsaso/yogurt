@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { nameFor, othersIn, type CallSample } from '../src/main/callNames/attribute'
+import { nameFor, othersIn, ownName, type CallSample } from '../src/main/callNames/attribute'
 
 /** a reading every 500 ms from `from` to `to` (meeting time), all saying the same */
 const run = (from: number, to: number, s: Partial<CallSample>): CallSample[] =>
@@ -125,5 +125,50 @@ describe('othersIn: everyone seen in the call but the person using Yogurt', () =
     const tl = [...run(0, 1000, meetingOf3), ...run(1000, 2000, { participants: ['Alex Morgan', 'Bo Park', 'Dana Smith'], me: 'Alex Morgan', speaking: ['Bo Park'] })]
     expect(othersIn(tl)).toEqual(['Dana Smith', 'Ann Lee', 'Bo Park'])
     expect(othersIn(run(0, 1000, { participants: ['Alex Morgan', 'Dana Smith'] }), { myNames: ['Alex Morgan'] })).toEqual(['Dana Smith'])
+  })
+})
+
+describe('ownName: which name in the call is mine, from when my microphone heard me', () => {
+  const people = ['Lex M.', 'Dana Smith', 'Kim Lee']
+  /** readings where `speaking` are marked, over a stretch of meeting time */
+  const marked = (from: number, to: number, ...speaking: string[]) => run(from, to, { participants: people, speaking })
+  const span = (startMs: number, endMs: number) => ({ startMs, endMs })
+
+  it('is the name marked talking while only I was speaking', () => {
+    const tl = [...marked(0, 10_000, 'Lex M.'), ...marked(10_000, 20_000, 'Dana Smith'), ...marked(20_000, 30_000, 'Lex M.'), ...marked(30_000, 40_000, 'Kim Lee')]
+    expect(ownName(tl, [span(0, 10_000), span(20_000, 30_000)], [span(10_000, 20_000), span(30_000, 40_000)])).toBe('Lex M.')
+  })
+  it('is unknown while there is little to go on', () => {
+    expect(ownName(marked(0, 2000, 'Lex M.'), [span(0, 2000)], [])).toBeNull()
+    expect(ownName([], [span(0, 10_000)], [])).toBeNull()
+  })
+  it('is unknown when the app marks nobody while I speak (it does not show my own tile talking)', () => {
+    const tl = [...marked(0, 10_000), ...marked(10_000, 20_000, 'Dana Smith')]
+    expect(ownName(tl, [span(0, 10_000)], [span(10_000, 20_000)])).toBeNull()
+  })
+  it('is unknown when two names are marked about as often while I speak', () => {
+    const tl = [...marked(0, 10_000, 'Lex M.'), ...marked(10_000, 20_000, 'Dana Smith')]
+    expect(ownName(tl, [span(0, 20_000)], [])).toBeNull()
+  })
+  it('does not count moments when the other side was talking too', () => {
+    // Dana talks over everything I say: her mark while my microphone hears me says nothing about who I am
+    const tl = marked(0, 30_000, 'Dana Smith')
+    expect(ownName(tl, [span(0, 30_000)], [span(0, 30_000)])).toBeNull()
+  })
+  it('is never a name that is marked just as much while only the other side talks (a mark that stays on)', () => {
+    const tl = marked(0, 40_000, 'Kim Lee')
+    expect(ownName(tl, [span(0, 20_000)], [span(20_000, 40_000)])).toBeNull()
+  })
+  it('skips readings the app could not be read at', () => {
+    const tl = [...run(0, 10_000, { ok: false }), ...marked(10_000, 20_000, 'Lex M.')]
+    expect(ownName(tl, [span(0, 20_000)], [])).toBe('Lex M.')
+  })
+  it('then keeps my name off the other side, whatever Yogurt knew me as', () => {
+    const tl = [...marked(0, 10_000, 'Lex M.'), ...marked(10_000, 13_000, 'Lex M.', 'Dana Smith'), ...marked(13_000, 20_000, 'Dana Smith')]
+    const mine = ownName(tl, [span(0, 10_000)], [span(10_000, 20_000)])!
+    expect(mine).toBe('Lex M.')
+    expect(nameFor({ startMs: 10_500, endMs: 12_500 }, tl, { myNames: ['Alex Morgan'] })).toBeNull()
+    expect(nameFor({ startMs: 10_500, endMs: 12_500 }, tl, { myNames: ['Alex Morgan', mine] })).toBe('Dana Smith')
+    expect(othersIn(tl, { myNames: [mine] })).toEqual(['Dana Smith', 'Kim Lee'])
   })
 })

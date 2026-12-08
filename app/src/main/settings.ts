@@ -1,3 +1,4 @@
+import { CALL_NAMES_MAX, cleanCallNames } from '../shared/callNames'
 import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { betaOn } from '../shared/beta'
@@ -8,6 +9,8 @@ import type { MeetingReminders } from '../shared/preCall'
 
 /** theme: light or dark regardless of the system; follows the system when left out. language: the interface's, the computer's when left out */
 export type Settings = { theme?: 'light' | 'dark'; language?: string; /** what the person is called in their meetings; their Mac's full name when left out */ myName?: string
+  /** other names call apps show for them: typed in Settings, or told from their microphone in a call (callNames/attribute.ts ownName) */
+  myCallNames?: string[]
   /** the first-run questions were shown (answered or put off): never asked again */
   welcomed?: boolean
   /** Only a new profile gets this marker; it survives permission restarts until onboarding finishes or a reminder choice is made. */
@@ -168,3 +171,14 @@ export function updateSettings(path: string, patch: Partial<Settings>): Settings
 
 /** The language picked in Settings; the computer's when none (or one Yogurt no longer has) */
 export const localeOf = (s: Settings, system: string): string => (isLocale(s.language) ? s.language : system)
+
+/** the other names the person goes by in calls ([] when none) */
+export const callNamesSetting = (s: Settings): string[] => cleanCallNames(s.myCallNames) ?? []
+/** A call showed the person under this name: kept for the next call. A full list lets its oldest go. */
+export function learnCallName(file: string, name: string): void {
+  const [learned] = cleanCallNames([name]) ?? []
+  if (!learned) return
+  const kept = callNamesSetting(loadSettings(file))
+  if (kept.some((n) => n.toLowerCase() === learned.toLowerCase())) return
+  updateSettings(file, { myCallNames: [...kept, learned].slice(-CALL_NAMES_MAX) })
+}

@@ -1020,5 +1020,7 @@
   "Next page": "Következő oldal",
   "Clear {filter}": "{filter} törlése",
   "{label}: {value}": "{label}: {value}",
-  "Right {key}": "Jobb {key}"
+  "Right {key}": "Jobb {key}",
+  "Other names in calls": "További nevek hívásokban",
+  "Names call apps show for you, separated by commas. Yogurt adds one when your microphone shows it is you, and never gives these names to someone else.": "Azok a nevek, amelyeken a hívásalkalmazások megjelenítenek, vesszővel elválasztva. A Yogurt hozzáad egyet, amikor a mikrofonod alapján te vagy az, és ezeket a neveket soha nem adja másnak."
 }

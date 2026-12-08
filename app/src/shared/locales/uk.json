@@ -1082,5 +1082,7 @@
   "Next page": "Наступна сторінка",
   "Clear {filter}": "Очистити {filter}",
   "{label}: {value}": "{label}: {value}",
-  "Right {key}": "Правий {key}"
+  "Right {key}": "Правий {key}",
+  "Other names in calls": "Інші імена у дзвінках",
+  "Names call apps show for you, separated by commas. Yogurt adds one when your microphone shows it is you, and never gives these names to someone else.": "Імена, під якими вас показують застосунки для дзвінків, через кому. Yogurt додає ім’я, коли з мікрофона видно, що це ви, і ніколи не дає ці імена комусь іншому."
 }

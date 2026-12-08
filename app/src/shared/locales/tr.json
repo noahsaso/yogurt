@@ -1020,5 +1020,7 @@
   "Next page": "Sonraki sayfa",
   "Clear {filter}": "{filter} temizle",
   "{label}: {value}": "{label}: {value}",
-  "Right {key}": "Sağ {key}"
+  "Right {key}": "Sağ {key}",
+  "Other names in calls": "Aramalardaki diğer adlar",
+  "Names call apps show for you, separated by commas. Yogurt adds one when your microphone shows it is you, and never gives these names to someone else.": "Arama uygulamalarının sizin için gösterdiği adlar, virgülle ayrılmış olarak. Yogurt, mikrofonunuz o kişinin siz olduğunu gösterdiğinde bir ad ekler ve bu adları asla başkasına vermez."
 }

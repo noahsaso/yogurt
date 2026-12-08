@@ -1062,5 +1062,7 @@
   "Next page": "Page suivante",
   "Clear {filter}": "Effacer {filter}",
   "{label}: {value}": "{label} : {value}",
-  "Right {key}": "{key} droit"
+  "Right {key}": "{key} droit",
+  "Other names in calls": "Autres noms en appel",
+  "Names call apps show for you, separated by commas. Yogurt adds one when your microphone shows it is you, and never gives these names to someone else.": "Les noms sous lesquels les apps d’appel vous affichent, séparés par des virgules. Yogurt en ajoute un quand votre micro montre que c’est vous, et ne donne jamais ces noms à quelqu’un d’autre."
 }

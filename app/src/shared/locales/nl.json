@@ -1044,5 +1044,7 @@
   "Next page": "Volgende pagina",
   "Clear {filter}": "{filter} wissen",
   "{label}: {value}": "{label}: {value}",
-  "Right {key}": "Rechter {key}"
+  "Right {key}": "Rechter {key}",
+  "Other names in calls": "Andere namen in gesprekken",
+  "Names call apps show for you, separated by commas. Yogurt adds one when your microphone shows it is you, and never gives these names to someone else.": "Namen waaronder bel-apps je tonen, gescheiden door komma’s. Yogurt voegt er een toe wanneer je microfoon laat zien dat jij het bent, en geeft deze namen nooit aan iemand anders."
 }

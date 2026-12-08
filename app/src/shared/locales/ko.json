@@ -987,5 +987,7 @@
   "Next page": "다음 페이지",
   "Clear {filter}": "{filter} 지우기",
   "{label}: {value}": "{label}: {value}",
-  "Right {key}": "오른쪽 {key}"
+  "Right {key}": "오른쪽 {key}",
+  "Other names in calls": "통화에서 쓰는 다른 이름",
+  "Names call apps show for you, separated by commas. Yogurt adds one when your microphone shows it is you, and never gives these names to someone else.": "통화 앱에 표시되는 내 이름을 쉼표로 구분해 적습니다. 마이크로 본인임이 확인되면 Yogurt가 이름을 추가하며, 이 이름들을 다른 사람에게 붙이지 않습니다."
 }

@@ -1099,5 +1099,7 @@
   "Next page": "الصفحة التالية",
   "Clear {filter}": "مسح {filter}",
   "{label}: {value}": "{label}: {value}",
-  "Right {key}": "{key} الأيمن"
+  "Right {key}": "{key} الأيمن",
+  "Other names in calls": "أسماء أخرى في المكالمات",
+  "Names call apps show for you, separated by commas. Yogurt adds one when your microphone shows it is you, and never gives these names to someone else.": "الأسماء التي تعرضها لك تطبيقات المكالمات، مفصولة بفواصل. يضيف Yogurt اسمًا عندما يُظهر ميكروفونك أنه أنت، ولا يعطي هذه الأسماء لأي شخص آخر أبدًا."
 }

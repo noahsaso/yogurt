@@ -1044,5 +1044,7 @@
   "Next page": "Næste side",
   "Clear {filter}": "Ryd {filter}",
   "{label}: {value}": "{label}: {value}",
-  "Right {key}": "Højre {key}"
+  "Right {key}": "Højre {key}",
+  "Other names in calls": "Andre navne i opkald",
+  "Names call apps show for you, separated by commas. Yogurt adds one when your microphone shows it is you, and never gives these names to someone else.": "Navne, som opkaldsapps viser for dig, adskilt med kommaer. Yogurt tilføjer et, når din mikrofon viser, at det er dig, og giver aldrig disse navne til andre."
 }

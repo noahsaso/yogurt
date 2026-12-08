@@ -1029,5 +1029,7 @@
   "Next page": "अगला पृष्ठ",
   "Clear {filter}": "{filter} साफ़ करें",
   "{label}: {value}": "{label}: {value}",
-  "Right {key}": "दायाँ {key}"
+  "Right {key}": "दायाँ {key}",
+  "Other names in calls": "कॉल में अन्य नाम",
+  "Names call apps show for you, separated by commas. Yogurt adds one when your microphone shows it is you, and never gives these names to someone else.": "वे नाम जो कॉल ऐप आपके लिए दिखाते हैं, अल्पविराम से अलग। जब आपका माइक्रोफ़ोन दिखाता है कि वह आप हैं, तो Yogurt नाम जोड़ देता है, और ये नाम कभी किसी और को नहीं देता।"
 }

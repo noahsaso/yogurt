@@ -1063,5 +1063,7 @@
   "Next page": "Pagina următoare",
   "Clear {filter}": "Șterge {filter}",
   "{label}: {value}": "{label}: {value}",
-  "Right {key}": "{key} dreapta"
+  "Right {key}": "{key} dreapta",
+  "Other names in calls": "Alte nume în apeluri",
+  "Names call apps show for you, separated by commas. Yogurt adds one when your microphone shows it is you, and never gives these names to someone else.": "Numele sub care te afișează aplicațiile de apeluri, separate prin virgule. Yogurt adaugă unul când microfonul arată că ești tu și nu dă niciodată aceste nume altcuiva."
 }

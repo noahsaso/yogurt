@@ -1047,5 +1047,7 @@
   "Next page": "Επόμενη σελίδα",
   "Clear {filter}": "Εκκαθάριση {filter}",
   "{label}: {value}": "{label}: {value}",
-  "Right {key}": "Δεξί {key}"
+  "Right {key}": "Δεξί {key}",
+  "Other names in calls": "Άλλα ονόματα στις κλήσεις",
+  "Names call apps show for you, separated by commas. Yogurt adds one when your microphone shows it is you, and never gives these names to someone else.": "Ονόματα με τα οποία σε εμφανίζουν οι εφαρμογές κλήσεων, χωρισμένα με κόμματα. Το Yogurt προσθέτει ένα όταν το μικρόφωνό σου δείχνει ότι είσαι εσύ, και δεν δίνει ποτέ αυτά τα ονόματα σε κάποιον άλλον."
 }

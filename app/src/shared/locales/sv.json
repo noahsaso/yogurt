@@ -1044,5 +1044,7 @@
   "Next page": "Nästa sida",
   "Clear {filter}": "Rensa {filter}",
   "{label}: {value}": "{label}: {value}",
-  "Right {key}": "Höger {key}"
+  "Right {key}": "Höger {key}",
+  "Other names in calls": "Andra namn i samtal",
+  "Names call apps show for you, separated by commas. Yogurt adds one when your microphone shows it is you, and never gives these names to someone else.": "Namn som samtalsappar visar för dig, avgränsade med kommatecken. Yogurt lägger till ett när din mikrofon visar att det är du, och ger aldrig dessa namn till någon annan."
 }

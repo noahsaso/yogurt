@@ -987,5 +987,7 @@
   "Next page": "Halaman berikutnya",
   "Clear {filter}": "Hapus {filter}",
   "{label}: {value}": "{label}: {value}",
-  "Right {key}": "{key} kanan"
+  "Right {key}": "{key} kanan",
+  "Other names in calls": "Nama lain dalam panggilan",
+  "Names call apps show for you, separated by commas. Yogurt adds one when your microphone shows it is you, and never gives these names to someone else.": "Nama yang ditampilkan aplikasi panggilan untuk Anda, dipisahkan koma. Yogurt menambahkan satu saat mikrofon Anda menunjukkan bahwa itu Anda, dan tidak pernah memberikan nama-nama ini kepada orang lain."
 }

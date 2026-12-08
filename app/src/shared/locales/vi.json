@@ -987,5 +987,7 @@
   "Next page": "Trang sau",
   "Clear {filter}": "Xóa {filter}",
   "{label}: {value}": "{label}: {value}",
-  "Right {key}": "{key} phải"
+  "Right {key}": "{key} phải",
+  "Other names in calls": "Tên khác trong cuộc gọi",
+  "Names call apps show for you, separated by commas. Yogurt adds one when your microphone shows it is you, and never gives these names to someone else.": "Những tên mà ứng dụng gọi hiển thị cho bạn, cách nhau bằng dấu phẩy. Yogurt thêm một tên khi micrô cho thấy đó là bạn, và không bao giờ gán các tên này cho người khác."
 }

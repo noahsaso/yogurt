@@ -1020,5 +1020,7 @@
   "Next page": "পরের পৃষ্ঠা",
   "Clear {filter}": "{filter} মুছুন",
   "{label}: {value}": "{label}: {value}",
-  "Right {key}": "ডান {key}"
+  "Right {key}": "ডান {key}",
+  "Other names in calls": "কলে অন্য নাম",
+  "Names call apps show for you, separated by commas. Yogurt adds one when your microphone shows it is you, and never gives these names to someone else.": "কল অ্যাপগুলো আপনার জন্য যে নামগুলো দেখায়, কমা দিয়ে আলাদা করে। আপনার মাইক্রোফোন থেকে যখন বোঝা যায় নামটি আপনার, তখন Yogurt সেটি যোগ করে, এবং এই নামগুলো কখনও অন্য কাউকে দেয় না।"
 }
