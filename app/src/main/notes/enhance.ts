@@ -12,6 +12,10 @@ import { respell, spellingLine, type MeetingWords } from '../vocab'
  */
 
 export type Llm = {
+  /** what a summary says it was written by, when the model knows its own name (a model server's does) */
+  name?: string
+  /** a model server the person runs themselves (external.ts): when it fails, Yogurt's own model writes instead */
+  external?: true
   /** tokens the loaded model can read at once */
   contextSize: number
   agent?: import('../library/agent').AgentModel['turn']
