@@ -1,7 +1,10 @@
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
 import type { AddressInfo } from 'node:net'
-import { createExternalModel, modelLabel } from '../src/main/notes/external'
+import { runCommand, createExternalModel, modelLabel } from '../src/main/notes/external'
 import { cleanSummaryServer } from '../src/shared/summaryServer'
 
 type Handler = (req: IncomingMessage, res: ServerResponse, body: string) => void | Promise<void>
@@ -215,4 +218,89 @@ describe('createExternalModel', () => {
     expect(err).toBeInstanceOf(Error)
     expect(err.name).not.toBe('AbortError')
   })
+})
+
+describe('a server Yogurt starts and stops itself', () => {
+  /** a server that only answers while it is "running", and the commands that were run */
+  const managed = async (o: { starts?: boolean; chat?: Handler } = {}) => {
+    let up = false
+    const ran: string[] = []
+    const s = await serve({
+      '/v1/models': (req, res, body) => { if (up) void models(req, res, body); else res.writeHead(503).end('{}') },
+      '/v1/chat/completions': o.chat ?? stream(delta({ content: 'ok' })),
+    })
+    const run = (command: string) => {
+      ran.push(command)
+      if (command === 'start' && o.starts !== false) up = true
+      if (command === 'stop') up = false
+      return { done: Promise.resolve(), kill() {} }
+    }
+    const model = createExternalModel({ url: () => s.url, commands: () => ({ start: 'start', stop: 'stop' }), run, pollMs: 10, idleMs: 60, startWaitMs: 300 })
+    return { model, ran, s, up: (v: boolean) => { up = v } }
+  }
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+  it('starts it for a summary when it is not running, and stops it once the summaries are done', async () => {
+    const m = await managed()
+    const llm = (await m.model.connect())!
+    expect(m.ran).toEqual(['start'])
+    expect(await llm.chat('Write.', () => {})).toBe('ok')
+    // the title that follows in time is written by it too, without another start
+    expect(await (await m.model.connect())!.chat('Title.', () => {})).toBe('ok')
+    expect(m.ran).toEqual(['start'])
+    await wait(150)
+    expect(m.ran).toEqual(['start', 'stop'])
+    // and the next summary starts it again
+    expect(await m.model.connect()).toBeDefined()
+    expect(m.ran).toEqual(['start', 'stop', 'start'])
+  })
+  it('leaves a server alone that was running already', async () => {
+    const m = await managed()
+    m.up(true)
+    expect(await (await m.model.connect())!.chat('Write.', () => {})).toBe('ok')
+    await wait(150)
+    expect(m.ran).toEqual([])
+  })
+  it('is not stopped while it is still writing', async () => {
+    let finish = () => {}
+    const m = await managed({ chat: (_req, res) => { res.writeHead(200, { 'content-type': 'text/event-stream' }); res.write(delta({ content: 'ok' })); finish = () => res.end('data: [DONE]\n\n') } })
+    const answer = (await m.model.connect())!.chat('Write.', () => {})
+    await wait(200)
+    expect(m.ran).toEqual(['start'])
+    finish()
+    expect(await answer).toBe('ok')
+    await wait(150)
+    expect(m.ran).toEqual(['start', 'stop'])
+  })
+  it("gives up on one that never answers and stops what it started, so Yogurt's own model writes", async () => {
+    const m = await managed({ starts: false })
+    expect(await m.model.connect()).toBeUndefined()
+    expect(m.ran).toEqual(['start', 'stop'])
+  })
+  it('never starts it just to say in Settings whether it is there', async () => {
+    const m = await managed()
+    expect(await m.model.check()).toEqual({ starts: true })
+    expect(m.ran).toEqual([])
+  })
+  it('stops what it started when Yogurt quits', async () => {
+    const m = await managed()
+    await m.model.connect()
+    m.model.shutdown()
+    expect(m.ran).toEqual(['start', 'stop'])
+    m.model.shutdown()
+    expect(m.ran).toEqual(['start', 'stop'])
+  })
+  it('runs a real command in a shell', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'yogurt-run-'))
+    try {
+      await runCommand(`echo started > "${join(dir, 'out.txt')}"`).done
+      expect(readFileSync(join(dir, 'out.txt'), 'utf8').trim()).toBe('started')
+    } finally { rmSync(dir, { recursive: true, force: true }) }
+  })
+})
+
+it('names a model by its folder when the last part only says how it was packed', () => {
+  expect(modelLabel('/Users/x/models/qwen3-8-mlx/4-bit')).toBe('qwen3-8-mlx 4-bit')
+  expect(modelLabel('mlx-community/Qwen3.8-27B-4bit')).toBe('Qwen3.8-27B-4bit')
+  expect(modelLabel('4-bit')).toBe('4-bit')
 })

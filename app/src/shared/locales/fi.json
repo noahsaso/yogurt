@@ -1059,5 +1059,9 @@
   "Connected to {model}": "Yhdistetty: {model}",
   "Not reachable. Yogurt's own model writes summaries until it is.": "Ei tavoitettavissa. Yogurtin oma malli kirjoittaa yhteenvedot siihen asti.",
   "Use an address on this computer, like http://127.0.0.1:8082.": "Käytä tämän tietokoneen osoitetta, esimerkiksi http://127.0.0.1:8082.",
-  "Written by {model}": "Kirjoittanut {model}"
+  "Written by {model}": "Kirjoittanut {model}",
+  "Start command": "Käynnistyskomento",
+  "Stop command": "Pysäytyskomento",
+  "Optional. Yogurt runs the start command when a summary needs the server and it is not running, and the stop command once the summaries are written.": "Valinnainen. Yogurt suorittaa käynnistyskomennon, kun yhteenveto tarvitsee palvelinta eikä se ole käynnissä, ja pysäytyskomennon, kun yhteenvedot on kirjoitettu.",
+  "Not running. Yogurt starts it when a summary is written.": "Ei käynnissä. Yogurt käynnistää sen, kun yhteenveto kirjoitetaan."
 }

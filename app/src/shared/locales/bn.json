@@ -1029,5 +1029,9 @@
   "Connected to {model}": "{model}-এর সঙ্গে সংযুক্ত",
   "Not reachable. Yogurt's own model writes summaries until it is.": "পৌঁছানো যাচ্ছে না। যতক্ষণ না যায়, Yogurt-এর নিজস্ব মডেল সারাংশ লিখবে।",
   "Use an address on this computer, like http://127.0.0.1:8082.": "এই কম্পিউটারের একটি ঠিকানা ব্যবহার করুন, যেমন http://127.0.0.1:8082।",
-  "Written by {model}": "{model} লিখেছে"
+  "Written by {model}": "{model} লিখেছে",
+  "Start command": "চালু করার কমান্ড",
+  "Stop command": "বন্ধ করার কমান্ড",
+  "Optional. Yogurt runs the start command when a summary needs the server and it is not running, and the stop command once the summaries are written.": "ঐচ্ছিক। কোনো সারাংশের জন্য সার্ভার দরকার হলে এবং সেটি চালু না থাকলে Yogurt চালু করার কমান্ডটি চালায়, আর সারাংশ লেখা হয়ে গেলে বন্ধ করার কমান্ডটি চালায়।",
+  "Not running. Yogurt starts it when a summary is written.": "চালু নেই। সারাংশ লেখার সময় Yogurt এটি চালু করে।"
 }

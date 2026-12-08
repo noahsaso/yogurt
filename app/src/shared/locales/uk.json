@@ -1091,5 +1091,9 @@
   "Connected to {model}": "Підключено до {model}",
   "Not reachable. Yogurt's own model writes summaries until it is.": "Недоступний. Доки він недоступний, підсумки пише власна модель Yogurt.",
   "Use an address on this computer, like http://127.0.0.1:8082.": "Вкажіть адресу на цьому комп’ютері, наприклад http://127.0.0.1:8082.",
-  "Written by {model}": "Написано моделлю {model}"
+  "Written by {model}": "Написано моделлю {model}",
+  "Start command": "Команда запуску",
+  "Stop command": "Команда зупинки",
+  "Optional. Yogurt runs the start command when a summary needs the server and it is not running, and the stop command once the summaries are written.": "Необов’язково. Yogurt виконує команду запуску, коли для підсумку потрібен сервер, а він не працює, і команду зупинки, коли підсумки написано.",
+  "Not running. Yogurt starts it when a summary is written.": "Не працює. Yogurt запустить його, коли писатиме підсумок."
 }

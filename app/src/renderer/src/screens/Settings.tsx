@@ -16,6 +16,7 @@ import { notesDownloadText, notesUpgradeSize } from '../notesSetup'
 import { PermissionRow } from '../components/PermissionRow'
 import { LOCALES, t } from '../../../shared/i18n'
 import { SUMMARY_INSTRUCTIONS_MAX } from '../../../shared/summaryInstructions'
+import { SUMMARY_COMMAND_MAX } from '../../../shared/summaryServer'
 import { onMac, osWords } from '../keys'
 import { applyLanguage } from '../i18n'
 import { flushOpenNotes } from '../noteAutosave'
@@ -540,12 +541,17 @@ function SummaryServer() {
   const [saved, setSaved] = useState<string>()
   const [text, setText] = useState('')
   /** what the line under the field says: the model that answers there, none, or that the address was not accepted */
-  const [state, setState] = useState<{ model?: string; refused?: boolean }>()
-  const latest = useRef({ text: '', saved: undefined as string | undefined })
-  latest.current = { text, saved }
+  const [state, setState] = useState<{ model?: string; starts?: true; refused?: boolean }>()
+  /** the commands that start and stop it, as typed and as saved */
+  const [commands, setCommands] = useState({ start: '', stop: '' })
+  const [savedCommands, setSavedCommands] = useState({ start: '', stop: '' })
+  const latest = useRef({ text: '', saved: undefined as string | undefined, commands, savedCommands })
+  latest.current = { text, saved, commands, savedCommands }
   useEffect(() => {
     void window.yogurt.settings.get().then(async (s) => {
       setSaved(s.summaryServer); setText(s.summaryServer)
+      const kept = { start: s.summaryServerStart, stop: s.summaryServerStop }
+      setCommands(kept); setSavedCommands(kept)
       if (s.summaryServer) setState(await window.yogurt.settings.checkSummaryServer())
     })
   }, [])
@@ -556,9 +562,27 @@ function SummaryServer() {
     if (!shown) return
     if (!kept) { setState({ refused: true }); return }
     setSaved(kept.url); setText(kept.url)
-    setState(kept.url ? { model: kept.model } : undefined)
+    setState(kept.url ? { model: kept.model, starts: kept.starts } : undefined)
   }
-  useEffect(() => () => { void save(false) }, [])
+  const saveCommands = async (shown: boolean) => {
+    const typed = { start: latest.current.commands.start.trim(), stop: latest.current.commands.stop.trim() }
+    if (latest.current.saved === undefined || (typed.start === latest.current.savedCommands.start && typed.stop === latest.current.savedCommands.stop)) return
+    const kept = await window.yogurt.settings.setSummaryServerCommands(typed)
+    if (!shown || !kept) return
+    setCommands(kept); setSavedCommands(kept)
+    // the line under the address says whether Yogurt will start it
+    if (latest.current.saved) setState(await window.yogurt.settings.checkSummaryServer())
+  }
+  useEffect(() => () => { void save(false); void saveCommands(false) }, [])
+  const command = (which: 'start' | 'stop', label: string, placeholder: string) => (
+    <>
+      <label htmlFor={`settings-summary-server-${which}`} className="settings-label settings-server-sublabel">{label}</label>
+      <input id={`settings-summary-server-${which}`} data-testid={`settings-summary-server-${which}`} aria-describedby="settings-summary-server-commands-description"
+        type="text" autoComplete="off" autoCapitalize="off" spellCheck={false} maxLength={SUMMARY_COMMAND_MAX} disabled={saved === undefined} value={commands[which]} placeholder={placeholder}
+        onChange={(e) => setCommands({ ...commands, [which]: e.target.value })} onBlur={() => void saveCommands(true)} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }}
+        className="settings-server-field" />
+    </>
+  )
   return (
     <LoadingContent pending={saved === undefined}><div className="settings-row">
       <div className="settings-row-copy">
@@ -570,8 +594,14 @@ function SummaryServer() {
           className="settings-server-field" />
         <p id="settings-summary-server-status" data-testid="settings-summary-server-status" role="status" className="settings-description">
           {state?.refused ? t('Use an address on this computer, like http://127.0.0.1:8082.')
-            : !state || !saved ? '' : state.model ? t('Connected to {model}', { model: state.model }) : t("Not reachable. Yogurt's own model writes summaries until it is.")}
+            : !state || !saved ? '' : state.model ? t('Connected to {model}', { model: state.model })
+              : state.starts ? t('Not running. Yogurt starts it when a summary is written.') : t("Not reachable. Yogurt's own model writes summaries until it is.")}
         </p>
+        {(saved || commands.start || commands.stop) && <>
+          {command('start', t('Start command'), '~/models/llmctl start qwen3-8')}
+          {command('stop', t('Stop command'), '~/models/llmctl stop qwen3-8')}
+          <p id="settings-summary-server-commands-description" className="settings-description">{t('Optional. Yogurt runs the start command when a summary needs the server and it is not running, and the stop command once the summaries are written.')}</p>
+        </>}
       </div>
     </div></LoadingContent>
   )

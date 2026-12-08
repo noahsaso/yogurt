@@ -1094,5 +1094,9 @@
   "Connected to {model}": "Připojeno k {model}",
   "Not reachable. Yogurt's own model writes summaries until it is.": "Není dostupný. Dokud nebude, píše shrnutí vlastní model Yogurtu.",
   "Use an address on this computer, like http://127.0.0.1:8082.": "Použijte adresu na tomto počítači, například http://127.0.0.1:8082.",
-  "Written by {model}": "Napsal {model}"
+  "Written by {model}": "Napsal {model}",
+  "Start command": "Příkaz pro spuštění",
+  "Stop command": "Příkaz pro zastavení",
+  "Optional. Yogurt runs the start command when a summary needs the server and it is not running, and the stop command once the summaries are written.": "Volitelné. Yogurt spustí příkaz pro spuštění, když souhrn potřebuje server a ten neběží, a příkaz pro zastavení, jakmile jsou souhrny napsané.",
+  "Not running. Yogurt starts it when a summary is written.": "Neběží. Yogurt ho spustí, až se bude psát souhrn."
 }

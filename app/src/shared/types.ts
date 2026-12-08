@@ -373,7 +373,7 @@ export type YogurtApi = {
     /** myName: what the person is called in meetings (their Mac's full name, macName, when they never changed it) */
     setMeetingReminders(value: MeetingReminders): Promise<void>
     setDetectMeetingsAutomatically(on: boolean): Promise<void>
-    get(): Promise<{ meetingReminders: MeetingReminders; detectMeetingsAutomatically: boolean; theme: Theme; openAtLogin: boolean; showInMenuBar: boolean; showNextMeeting: boolean; recordingIndicator: RecordingIndicator; notchAvailable: boolean; appVisibility: AppVisibility; /** the language picked; '' follows the Mac */ language: string; /** the language in use */ locale: string; /** the Mac's language, among Yogurt's */ systemLocale: string; myName: string; macName: string; /** a recording stops by itself when its call ends (off: ask first) */ stopWhenCallEnds: boolean; recordingReminder: boolean; liveTranscript: boolean; transcriptionTiming: TranscriptionTiming; summaryTiming: SummaryTiming; includeRecordingCredit: boolean; /** Settings → Beta: which of the things still being worked on are switched on */ beta: Record<import('./beta').BetaKey, boolean>; keepRecordings: boolean; /** personal jargon, spelled as typed */ jargon: string[]; /** the language people speak in meetings */ spoken: import('./spoken').Spoken; /** default summary language; '' follows the meeting */ summaryLanguage: string; /** how every summary is written; '' is the built-in way */ summaryInstructions: string; /** the person's model server for summaries; '' is none */ summaryServer: string }>
+    get(): Promise<{ meetingReminders: MeetingReminders; detectMeetingsAutomatically: boolean; theme: Theme; openAtLogin: boolean; showInMenuBar: boolean; showNextMeeting: boolean; recordingIndicator: RecordingIndicator; notchAvailable: boolean; appVisibility: AppVisibility; /** the language picked; '' follows the Mac */ language: string; /** the language in use */ locale: string; /** the Mac's language, among Yogurt's */ systemLocale: string; myName: string; macName: string; /** a recording stops by itself when its call ends (off: ask first) */ stopWhenCallEnds: boolean; recordingReminder: boolean; liveTranscript: boolean; transcriptionTiming: TranscriptionTiming; summaryTiming: SummaryTiming; includeRecordingCredit: boolean; /** Settings → Beta: which of the things still being worked on are switched on */ beta: Record<import('./beta').BetaKey, boolean>; keepRecordings: boolean; /** personal jargon, spelled as typed */ jargon: string[]; /** the language people speak in meetings */ spoken: import('./spoken').Spoken; /** default summary language; '' follows the meeting */ summaryLanguage: string; /** how every summary is written; '' is the built-in way */ summaryInstructions: string; /** the person's model server for summaries; '' is none */ summaryServer: string; summaryServerStart: string; summaryServerStop: string }>
     /** blank goes back to the Mac's full name */
     setName(name: string): Promise<void>
     setTheme(v: Theme): Promise<void>
@@ -401,9 +401,12 @@ export type YogurtApi = {
     /** saves how every summary is written ('' is the built-in way); answers the text as saved */
     setSummaryInstructions(text: string): Promise<string | undefined>
     /** saves the summary model server's address ('' is none): what was saved and the model answering there; undefined when it is not an address on this computer */
-    setSummaryServer(url: string): Promise<{ url: string; model?: string } | undefined>
+    setSummaryServer(url: string): Promise<{ url: string; model?: string; starts?: true } | undefined>
     /** the model at the saved summary model server now ({}: none answers) */
-    checkSummaryServer(): Promise<{ model?: string }>
+    /** the commands that start and stop that server (one line each, '' for none); undefined: not saved */
+    setSummaryServerCommands(commands: { start: string; stop: string }): Promise<{ start: string; stop: string } | undefined>
+    /** starts: nothing answers there now, and Yogurt starts it when a summary is written */
+    checkSummaryServer(): Promise<{ model?: string; starts?: true }>
     /** every window hears the language change, wherever it was picked */
     onLanguage(cb: (locale: string) => void): () => void
     /** English only or Multi-language: the meeting being recorded and the next ones */

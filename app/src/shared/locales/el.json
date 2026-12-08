@@ -1056,5 +1056,9 @@
   "Connected to {model}": "Συνδέθηκε με {model}",
   "Not reachable. Yogurt's own model writes summaries until it is.": "Δεν είναι προσβάσιμος. Μέχρι να γίνει, τις συνόψεις τις γράφει το μοντέλο του ίδιου του Yogurt.",
   "Use an address on this computer, like http://127.0.0.1:8082.": "Χρησιμοποιήστε μια διεύθυνση σε αυτόν τον υπολογιστή, π.χ. http://127.0.0.1:8082.",
-  "Written by {model}": "Γράφτηκε από {model}"
+  "Written by {model}": "Γράφτηκε από {model}",
+  "Start command": "Εντολή εκκίνησης",
+  "Stop command": "Εντολή διακοπής",
+  "Optional. Yogurt runs the start command when a summary needs the server and it is not running, and the stop command once the summaries are written.": "Προαιρετικό. Το Yogurt εκτελεί την εντολή εκκίνησης όταν μια σύνοψη χρειάζεται τον διακομιστή και αυτός δεν εκτελείται, και την εντολή διακοπής μόλις γραφτούν οι συνόψεις.",
+  "Not running. Yogurt starts it when a summary is written.": "Δεν εκτελείται. Το Yogurt τον ξεκινά όταν γράφεται μια σύνοψη."
 }

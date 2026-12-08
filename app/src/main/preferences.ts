@@ -1,7 +1,7 @@
 import { isRecordingIndicator, type RecordingIndicator } from '../shared/types'
 import { BrowserWindow, ipcMain, nativeTheme } from 'electron'
 import { BETA_FEATURES, betaOn, isBetaKey, type BetaKey } from '../shared/beta'
-import { meetingRemindersSetting, detectsMeetings, includesRecordingCredit, loadSettings, localeOf, recordingReminderOn, spokenSetting, stopsWhenCallEnds, updateSettings, visibilityOf, summaryLanguageSetting, summaryInstructionsSetting, summaryServerSetting, transcriptionTimingSetting, summaryTimingSetting } from './settings'
+import { meetingRemindersSetting, detectsMeetings, includesRecordingCredit, loadSettings, localeOf, recordingReminderOn, spokenSetting, stopsWhenCallEnds, updateSettings, visibilityOf, summaryLanguageSetting, summaryInstructionsSetting, summaryServerSetting, summaryServerCommands, transcriptionTimingSetting, summaryTimingSetting } from './settings'
 import { systemLocale } from './locale'
 import { PERMISSION_KINDS, type PermissionKind, type Permissions } from './permissions'
 import { firstRunPlan, missing, nudge } from '../shared/onboarding'
@@ -10,7 +10,7 @@ import { cleanJargon } from '../shared/jargon'
 import { isLocale, setLanguage } from '../shared/i18n'
 import { isSpoken, type Spoken } from '../shared/spoken'
 import { cleanSummaryInstructions } from '../shared/summaryInstructions'
-import { cleanSummaryServer } from '../shared/summaryServer'
+import { cleanSummaryCommand, cleanSummaryServer } from '../shared/summaryServer'
 
 const isKind = (k: unknown): k is PermissionKind => PERMISSION_KINDS.includes(k as PermissionKind)
 
@@ -30,7 +30,7 @@ export function hookPreferences(d: { file: string; permissions: Permissions; ask
   detectionChanged?(on: boolean): void
   usedGranola?: boolean
   /** the model at the saved summary model server ({}: none answers there) */
-  checkSummaryServer?: () => Promise<{ model?: string }>
+  checkSummaryServer?: () => Promise<{ model?: string; starts?: true }>
   recordingIndicatorChanged?(value: RecordingIndicator): void
   notchAvailable?(): boolean
   /** a beta feature was turned on or off (shared/beta.ts) */
@@ -97,7 +97,7 @@ export function hookPreferences(d: { file: string; permissions: Permissions; ask
     // what the Mac says, so a change in System Settings shows here
     // locale: every window (main, card, widget) shows the interface language
     // language: the one picked ('' is the Mac's); locale: the one in use; systemLocale: the Mac's, for the picker
-    return { meetingReminders: meetingRemindersSetting(s), detectMeetingsAutomatically: detectsMeetings(s), theme: s.theme ?? 'system', openAtLogin: d.loginOn(s.openAtLogin), showInMenuBar: visible.showInMenuBar, showNextMeeting: s.showNextMeeting !== false, recordingIndicator: visible.recordingIndicator, notchAvailable: os === 'darwin' && !!d.notchAvailable?.(), appVisibility: !visible.showInMenuBar ? 'dock' : visible.showInDock ? 'both' : 'menu-bar', language: isLocale(s.language) ? s.language : '', locale: localeOf(s, systemLocale()), systemLocale: systemLocale(), myName: s.myName?.trim() || d.macName(), macName: d.macName(), stopWhenCallEnds: stopsWhenCallEnds(s), recordingReminder: recordingReminderOn(s), liveTranscript: transcriptionTimingSetting(s) === 'live', transcriptionTiming: transcriptionTimingSetting(s), summaryTiming: summaryTimingSetting(s), includeRecordingCredit: includesRecordingCredit(s), beta: Object.fromEntries(BETA_FEATURES.map((f) => [f.key, betaOn(s, f.key)])) as Record<BetaKey, boolean>, keepRecordings: s.keepRecordings !== false, jargon: cleanJargon(s.jargon), spoken: spokenSetting(s), summaryLanguage: summaryLanguageSetting(s), summaryInstructions: summaryInstructionsSetting(s), summaryServer: summaryServerSetting(s) }
+    return { meetingReminders: meetingRemindersSetting(s), detectMeetingsAutomatically: detectsMeetings(s), theme: s.theme ?? 'system', openAtLogin: d.loginOn(s.openAtLogin), showInMenuBar: visible.showInMenuBar, showNextMeeting: s.showNextMeeting !== false, recordingIndicator: visible.recordingIndicator, notchAvailable: os === 'darwin' && !!d.notchAvailable?.(), appVisibility: !visible.showInMenuBar ? 'dock' : visible.showInDock ? 'both' : 'menu-bar', language: isLocale(s.language) ? s.language : '', locale: localeOf(s, systemLocale()), systemLocale: systemLocale(), myName: s.myName?.trim() || d.macName(), macName: d.macName(), stopWhenCallEnds: stopsWhenCallEnds(s), recordingReminder: recordingReminderOn(s), liveTranscript: transcriptionTimingSetting(s) === 'live', transcriptionTiming: transcriptionTimingSetting(s), summaryTiming: summaryTimingSetting(s), includeRecordingCredit: includesRecordingCredit(s), beta: Object.fromEntries(BETA_FEATURES.map((f) => [f.key, betaOn(s, f.key)])) as Record<BetaKey, boolean>, keepRecordings: s.keepRecordings !== false, jargon: cleanJargon(s.jargon), spoken: spokenSetting(s), summaryLanguage: summaryLanguageSetting(s), summaryInstructions: summaryInstructionsSetting(s), summaryServer: summaryServerSetting(s), summaryServerStart: summaryServerCommands(s).start, summaryServerStop: summaryServerCommands(s).stop }
   }
   ipcMain.handle('settings:get', read)
   let reminderChange = 0
@@ -157,6 +157,14 @@ export function hookPreferences(d: { file: string; permissions: Permissions; ask
     if (url == null) return undefined
     updateSettings(d.file, { summaryServer: url || undefined })
     return { url, ...(url ? await d.checkSummaryServer?.() : {}) }
+  })
+  // their own commands that start and stop that server, run in their shell. Only Settings saves them: never another app
+  ipcMain.handle('settings:summary-server-commands', (_e, v: unknown) => {
+    const o = v && typeof v === 'object' ? v as { start?: unknown; stop?: unknown } : {}
+    const start = cleanSummaryCommand(o.start), stop = cleanSummaryCommand(o.stop)
+    if (start === undefined || stop === undefined) return undefined
+    updateSettings(d.file, { summaryServerStart: start || undefined, summaryServerStop: stop || undefined })
+    return { start, stop }
   })
   ipcMain.handle('settings:summary-server-check', async () => (await d.checkSummaryServer?.()) ?? {})
   ipcMain.handle('settings:theme', (_e, v: unknown) => {

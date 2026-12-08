@@ -1065,5 +1065,9 @@
   "Connected to {model}": "מחובר אל {model}",
   "Not reachable. Yogurt's own model writes summaries until it is.": "לא ניתן להגיע אליו. עד אז המודל של Yogurt עצמו כותב את הסיכומים.",
   "Use an address on this computer, like http://127.0.0.1:8082.": "יש להשתמש בכתובת במחשב הזה, למשל http://127.0.0.1:8082.",
-  "Written by {model}": "נכתב על ידי {model}"
+  "Written by {model}": "נכתב על ידי {model}",
+  "Start command": "פקודת הפעלה",
+  "Stop command": "פקודת עצירה",
+  "Optional. Yogurt runs the start command when a summary needs the server and it is not running, and the stop command once the summaries are written.": "אופציונלי. Yogurt מריץ את פקודת ההפעלה כשסיכום צריך את השרת והוא אינו פועל, ואת פקודת העצירה לאחר שהסיכומים נכתבו.",
+  "Not running. Yogurt starts it when a summary is written.": "לא פועל. Yogurt מפעיל אותו כשנכתב סיכום."
 }

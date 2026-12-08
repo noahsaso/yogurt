@@ -996,5 +996,9 @@
   "Connected to {model}": "Đã kết nối với {model}",
   "Not reachable. Yogurt's own model writes summaries until it is.": "Không kết nối được. Mô hình riêng của Yogurt sẽ viết bản tóm tắt cho đến khi kết nối được.",
   "Use an address on this computer, like http://127.0.0.1:8082.": "Hãy dùng một địa chỉ trên máy tính này, ví dụ http://127.0.0.1:8082.",
-  "Written by {model}": "Do {model} viết"
+  "Written by {model}": "Do {model} viết",
+  "Start command": "Lệnh khởi động",
+  "Stop command": "Lệnh dừng",
+  "Optional. Yogurt runs the start command when a summary needs the server and it is not running, and the stop command once the summaries are written.": "Không bắt buộc. Yogurt chạy lệnh khởi động khi bản tóm tắt cần máy chủ mà máy chủ chưa chạy, và chạy lệnh dừng sau khi các bản tóm tắt đã được viết xong.",
+  "Not running. Yogurt starts it when a summary is written.": "Chưa chạy. Yogurt sẽ khởi động khi viết bản tóm tắt."
 }

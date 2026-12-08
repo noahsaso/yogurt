@@ -1074,5 +1074,9 @@
   "Connected to {model}": "Connesso a {model}",
   "Not reachable. Yogurt's own model writes summaries until it is.": "Non raggiungibile. Fino ad allora i riepiloghi li scrive il modello di Yogurt.",
   "Use an address on this computer, like http://127.0.0.1:8082.": "Usa un indirizzo su questo computer, ad esempio http://127.0.0.1:8082.",
-  "Written by {model}": "Scritto da {model}"
+  "Written by {model}": "Scritto da {model}",
+  "Start command": "Comando di avvio",
+  "Stop command": "Comando di arresto",
+  "Optional. Yogurt runs the start command when a summary needs the server and it is not running, and the stop command once the summaries are written.": "Facoltativo. Yogurt esegue il comando di avvio quando un riepilogo ha bisogno del server e questo non è in esecuzione, e il comando di arresto quando i riepiloghi sono stati scritti.",
+  "Not running. Yogurt starts it when a summary is written.": "Non in esecuzione. Yogurt lo avvia quando viene scritto un riepilogo."
 }

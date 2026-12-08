@@ -323,6 +323,17 @@ it('translates the summary model server setting and the note\'s model line in ev
   }
 })
 
+it('translates the summary model server\'s start and stop commands in every locale', () => {
+  for (const key of ['Start command', 'Stop command', 'Optional. Yogurt runs the start command when a summary needs the server and it is not running, and the stop command once the summaries are written.', 'Not running. Yogurt starts it when a summary is written.']) {
+    expect(keys).toContain(key)
+    for (const { id } of LOCALES) {
+      expect(load(id)[key]).toBeTypeOf('string')
+      expect(load(id)[key]).not.toBe('')
+      if (id !== 'en') expect(load(id)[key]).not.toBe(key)
+    }
+  }
+})
+
 it('translates the ungrouped people heading in every locale', () => {
   expect(keys).toContain('Other people')
   for (const { id } of LOCALES) {
