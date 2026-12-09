@@ -641,11 +641,11 @@ describe('saved summary instructions', () => {
     expect(long.md).toContain('## Release')
   })
   it('cleans what is saved', () => {
-    expect(SUMMARY_INSTRUCTIONS_MAX).toBe(2000)
+    expect(SUMMARY_INSTRUCTIONS_MAX).toBe(5000)
     expect(cleanSummaryInstructions(7)).toBeUndefined()
     expect(cleanSummaryInstructions('  a\r\nb  ')).toBe('a\nb')
-    expect(cleanSummaryInstructions('x'.repeat(2500))).toHaveLength(2000)
+    expect(cleanSummaryInstructions('x'.repeat(5500))).toHaveLength(5000)
     // an emoji on the limit is left out whole, never cut in half
-    expect(cleanSummaryInstructions('x'.repeat(1999) + '😀')).toBe('x'.repeat(1999))
+    expect(cleanSummaryInstructions('x'.repeat(4999) + '😀')).toBe('x'.repeat(4999))
   })
 })
